@@ -1,0 +1,43 @@
+\begin{frame}{Task-dependent gains}
+  \textbf{Open-domain QA}\hfill\small QwQ-32B
+
+  \smallskip
+  \centering
+  \resizebox{0.90\linewidth}{!}{%
+    \input{04_evidence/figures/qa_deltas.tex}}
+
+  \vspace{0.25em}
+  {\footnotesize Search-o1 vs. the stronger of Std RAG and RAG Agent}\par
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \textbf{Sky-T1}\quad
+      {\color{good}\textbf{4 wins}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \textbf{R1-Distill}\quad
+      {\color{good}\textbf{3 wins}}\quad
+      {\color{muted}\textbf{1 tie}}
+    \end{column}
+  \end{columns}
+  \smallskip
+  {\footnotesize 4 tasks $\cdot$ Pass@1 $\cdot$
+    vs. the stronger of Direct and RAG Agent}\par
+
+  \vfill
+  \src{Search-o1, Tables 2 and 4. Differences in percentage points.}
+
+  \note{1:15, until 19:00. Each QA bar uses the stronger of Standard RAG
+  and RAG Agent on the same QwQ backbone as its reference. Point to the
+  gains on MuSiQue and HotpotQA, then to TriviaQA and 2Wiki as counterexamples.
+  Standard RAG supplies the reference for TriviaQA and Bamboogle. RAG Agent
+  supplies the other four. The outcome can also depend on the metric.
+  Search-o1 has lower exact match and slightly higher token F1 on 2Wiki.
+
+  The lower row covers the four Table 2 tasks. Compare Search-o1 with the
+  stronger of Direct and RAG Agent on each backbone. Sky-T1 improves on all
+  four tasks. R1-Distill ties Direct on AIME and improves on the other three.}
+\end{frame}

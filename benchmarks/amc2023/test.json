@@ -1,0 +1,1162 @@
+[
+  {
+    "schema_version": 1,
+    "id": "test_0",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Cities $A$ and $B$ are $45$ miles apart. Alicia lives in $A$ and Beth lives in $B$. Alicia bikes towards $B$ at 18 miles per hour. Leaving at the same time, Beth bikes toward $A$ at 12 miles per hour. How many miles from City $A$ will they be when they meet?",
+    "choices": {},
+    "gold_answers": [
+      "27"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 0,
+      "original_id": 0
+    },
+    "source": {
+      "id": "0",
+      "row": 0,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_1"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_1",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Positive real numbers $x$ and $y$ satisfy $y^3=x^2$ and $(y-x)^2=4y^2$. What is $x+y$?",
+    "choices": {},
+    "gold_answers": [
+      "36"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 1,
+      "original_id": 1
+    },
+    "source": {
+      "id": "1",
+      "row": 1,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_10"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_2",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the degree measure of the acute angle formed by lines with slopes $2$ and $\\frac{1}{3}$?",
+    "choices": {},
+    "gold_answers": [
+      "45"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 2,
+      "original_id": 2
+    },
+    "source": {
+      "id": "2",
+      "row": 2,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_11"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_3",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the value of\n\\[2^3 - 1^3 + 4^3 - 3^3 + 6^3 - 5^3 + \\dots + 18^3 - 17^3?\\]",
+    "choices": {},
+    "gold_answers": [
+      "3159"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 3,
+      "original_id": 3
+    },
+    "source": {
+      "id": "3",
+      "row": 3,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_12"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_4",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "In a table tennis tournament every participant played every other participant exactly once. Although there were twice as many right-handed players as left-handed players, the number of games won by left-handed players was $40\\%$ more than the number of games won by right-handed players. (There were no ties and no ambidextrous players.) What is the total number of games played?",
+    "choices": {},
+    "gold_answers": [
+      "36"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 4,
+      "original_id": 4
+    },
+    "source": {
+      "id": "4",
+      "row": 4,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_13"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_5",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many complex numbers satisfy the equation $z^5=\\overline{z}$, where $\\overline{z}$ is the conjugate of the complex number $z$?",
+    "choices": {},
+    "gold_answers": [
+      "7"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 5,
+      "original_id": 5
+    },
+    "source": {
+      "id": "5",
+      "row": 5,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_14"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_6",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Consider the set of complex numbers $z$ satisfying $|1+z+z^{2}|=4$. The maximum value of the imaginary part of $z$ can be written in the form $\\tfrac{\\sqrt{m}}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "21"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 6,
+      "original_id": 7
+    },
+    "source": {
+      "id": "7",
+      "row": 6,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_16"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_7",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Flora the frog starts at 0 on the number line and makes a sequence of jumps to the right. In any one jump, independent of previous jumps, Flora leaps a positive integer distance $m$ with probability $\\frac{1}{2^m}$.\nWhat is the probability that Flora will eventually land at 10? Write the answer as a simplified fraction $\\frac{m}{n}$, find $m+n$",
+    "choices": {},
+    "gold_answers": [
+      "3"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 7,
+      "original_id": 8
+    },
+    "source": {
+      "id": "8",
+      "row": 7,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_17"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_8",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the product of all solutions to the equation\n\\[\\log_{7x}2023\\cdot \\log_{289x}2023=\\log_{2023x}2023\\]",
+    "choices": {},
+    "gold_answers": [
+      "1"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 8,
+      "original_id": 10
+    },
+    "source": {
+      "id": "10",
+      "row": 8,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_19"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_9",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "The weight of $\\frac{1}{3}$ of a large pizza together with $3 \\frac{1}{2}$ cups of orange slices is the same as the weight of $\\frac{3}{4}$ of a large pizza together with $\\frac{1}{2}$ cup of orange slices. A cup of orange slices weighs $\\frac{1}{4}$ of a pound. What is the weight, in pounds, of a large pizza? The answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m-n$?",
+    "choices": {},
+    "gold_answers": [
+      "4"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 9,
+      "original_id": 11
+    },
+    "source": {
+      "id": "11",
+      "row": 9,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_2"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_10",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Rows 1, 2, 3, 4, and 5 of a triangular array of integers are shown below.\n1\n1 1\n1 3 1\n1 5 5 1\n1 7 11 7 1\nEach row after the first row is formed by placing a 1 at each end of the row, and each interior entry is 1 greater than the sum of the two numbers diagonally above it in the previous row. What is the units digits of the sum of the 2023 numbers in the 2023rd row?",
+    "choices": {},
+    "gold_answers": [
+      "5"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 10,
+      "original_id": 12
+    },
+    "source": {
+      "id": "12",
+      "row": 10,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_20"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_11",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "If $A$ and $B$ are vertices of a polyhedron, define the distance $d(A,B)$ to be the minimum number of edges of the polyhedron one must traverse in order to connect $A$ and $B$. For example, if $\\overline{AB}$ is an edge of the polyhedron, then $d(A, B) = 1$, but if $\\overline{AC}$ and $\\overline{CB}$ are edges and $\\overline{AB}$ is not an edge, then $d(A, B) = 2$. Let $Q$, $R$, and $S$ be randomly chosen distinct vertices of a regular icosahedron (regular polyhedron made up of 20 equilateral triangles). Find the probability that $d(Q, R) > d(R, S)$. The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "29"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 11,
+      "original_id": 13
+    },
+    "source": {
+      "id": "13",
+      "row": 11,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_21"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_12",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Let $f$ be the unique function defined on the positive integers such that \\[\\sum_{d\\mid n}d\\cdot f\\left(\\frac{n}{d}\\right)=1\\] for all positive integers $n$. What is $f(2023)$?",
+    "choices": {},
+    "gold_answers": [
+      "96"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 12,
+      "original_id": 14
+    },
+    "source": {
+      "id": "14",
+      "row": 12,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_22"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_13",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many ordered pairs of positive real numbers $(a,b)$ satisfy the equation\n\\[(1+2a)(2+2b)(2a+b) = 32ab?\\]",
+    "choices": {},
+    "gold_answers": [
+      "1"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 13,
+      "original_id": 15
+    },
+    "source": {
+      "id": "15",
+      "row": 13,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_23"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_14",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Let $K$ be the number of sequences $A_1$, $A_2$, $\\dots$, $A_n$ such that $n$ is a positive integer less than or equal to $10$, each $A_i$ is a subset of $\\{1, 2, 3, \\dots, 10\\}$, and $A_{i-1}$ is a subset of $A_i$ for each $i$ between $2$ and $n$, inclusive. For example, $\\{\\}$, $\\{5, 7\\}$, $\\{2, 5, 7\\}$, $\\{2, 5, 7\\}$, $\\{2, 5, 6, 7, 9\\}$ is one such sequence, with $n = 5$.What is the remainder when $K$ is divided by $10$?",
+    "choices": {},
+    "gold_answers": [
+      "5"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 14,
+      "original_id": 16
+    },
+    "source": {
+      "id": "16",
+      "row": 14,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_24"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_15",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "There is a unique sequence of integers $a_1, a_2, \\cdots a_{2023}$ such that\n\\[\\tan2023x = \\frac{a_1 \\tan x + a_3 \\tan^3 x + a_5 \\tan^5 x + \\cdots + a_{2023} \\tan^{2023} x}{1 + a_2 \\tan^2 x + a_4 \\tan^4 x \\cdots + a_{2022} \\tan^{2022} x}\\]whenever $\\tan 2023x$ is defined. What is $a_{2023}?$",
+    "choices": {},
+    "gold_answers": [
+      "-1"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 15,
+      "original_id": 17
+    },
+    "source": {
+      "id": "17",
+      "row": 15,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_25"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_16",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many positive perfect squares less than $2023$ are divisible by $5$?",
+    "choices": {},
+    "gold_answers": [
+      "8"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 16,
+      "original_id": 18
+    },
+    "source": {
+      "id": "18",
+      "row": 16,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_3"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_17",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many digits are in the base-ten representation of $8^5 \\cdot 5^{10} \\cdot 15^5$?",
+    "choices": {},
+    "gold_answers": [
+      "18"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 17,
+      "original_id": 19
+    },
+    "source": {
+      "id": "19",
+      "row": 17,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_4"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_18",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Janet rolls a standard $6$-sided die $4$ times and keeps a running total of the numbers she rolls. What is the probability that at some point, her running total will equal $3$? The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "265"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 18,
+      "original_id": 20
+    },
+    "source": {
+      "id": "20",
+      "row": 18,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_5"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_19",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Points $A$ and $B$ lie on the graph of $y=\\log_{2}x$. The midpoint of $\\overline{AB}$ is $(6, 2)$. What is the positive difference between the $x$-coordinates of $A$ and $B$? The final answer can be written in the form $m \\sqrt{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "9"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 19,
+      "original_id": 21
+    },
+    "source": {
+      "id": "21",
+      "row": 19,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_6"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_20",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "A digital display shows the current date as an $8$-digit integer consisting of a $4$-digit year, followed by a $2$-digit month, followed by a $2$-digit date within the month. For example, Arbor Day this year is displayed as 20230428. For how many dates in $2023$ will each digit appear an even number of times in the 8-digital display for that date?",
+    "choices": {},
+    "gold_answers": [
+      "9"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 20,
+      "original_id": 22
+    },
+    "source": {
+      "id": "22",
+      "row": 20,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_7"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_21",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Maureen is keeping track of the mean of her quiz scores this semester. If Maureen scores an $11$ on the next quiz, her mean will increase by $1$. If she scores an $11$ on each of the next three quizzes, her mean will increase by $2$. What is the mean of her quiz scores currently?",
+    "choices": {},
+    "gold_answers": [
+      "7"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 21,
+      "original_id": 23
+    },
+    "source": {
+      "id": "23",
+      "row": 21,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12A_Problems/Problem_8"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_22",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Mrs. Jones is pouring orange juice into four identical glasses for her four sons. She fills the first three glasses completely but runs out of juice when the fourth glass is only $\\frac{1}{3}$ full. What fraction of a glass must Mrs. Jones pour from each of the first three glasses into the fourth glass so that all four glasses will have the same amount of juice? The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "7"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 22,
+      "original_id": 25
+    },
+    "source": {
+      "id": "25",
+      "row": 22,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_1"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_23",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "In the $xy$-plane, a circle of radius $4$ with center on the positive $x$-axis is tangent to the $y$-axis at the origin, and a circle with radius $10$ with center on the positive $y$-axis is tangent to the $x$-axis at the origin. What is the slope of the line passing through the two points at which these circles intersect? The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "7"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 23,
+      "original_id": 26
+    },
+    "source": {
+      "id": "26",
+      "row": 23,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_10"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_24",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Calculate the maximum area of an isosceles trapezoid that has legs of length $1$ and one base twice as long as the other. The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m^2+n^2$?",
+    "choices": {},
+    "gold_answers": [
+      "13"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 24,
+      "original_id": 27
+    },
+    "source": {
+      "id": "27",
+      "row": 24,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_11"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_25",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "For complex number $u = a+bi$ and $v = c+di$ (where $i=\\sqrt{-1}$), define the binary operation\n$u \\otimes v = ac + bdi$\nSuppose $z$ is a complex number such that $z\\otimes z = z^{2}+40$. What is $|z|^2$?",
+    "choices": {},
+    "gold_answers": [
+      "50"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 25,
+      "original_id": 28
+    },
+    "source": {
+      "id": "28",
+      "row": 25,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_12"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_26",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "A rectangular box $P$ has distinct edge lengths $a$, $b$, and $c$. The sum of the lengths of all $12$ edges of $P$ is $13$, the areas of all $6$ faces of $P$ is $\\frac{11}{2}$, and the volume of $P$ is $\\frac{1}{2}$. Find the length of the longest interior diagonal connecting two vertices of $P$. The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "13"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 26,
+      "original_id": 29
+    },
+    "source": {
+      "id": "29",
+      "row": 26,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_13"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_27",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "For how many ordered pairs $(a,b)$ of integers does the polynomial $x^3+ax^2+bx+6$ have $3$ distinct integer roots?",
+    "choices": {},
+    "gold_answers": [
+      "5"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 27,
+      "original_id": 30
+    },
+    "source": {
+      "id": "30",
+      "row": 27,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_14"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_28",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "In the state of Coinland, coins have values $6,10,$ and $15$ cents. Suppose $x$ is the value in cents of the most expensive item in Coinland that cannot be purchased using these coins with exact change. What is the sum of the digits of $x?$",
+    "choices": {},
+    "gold_answers": [
+      "11"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 28,
+      "original_id": 32
+    },
+    "source": {
+      "id": "32",
+      "row": 28,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_16"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_29",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Triangle $ABC$ has side lengths in arithmetic progression, and the smallest side has length $6.$ If the triangle has an angle of $120^\\circ,$ Find the area of $ABC$. The final answer can be simplified in the form $m \\sqrt{n}$, where $m$ and $n$ are positive integers and $n$ without square factore. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "18"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 29,
+      "original_id": 33
+    },
+    "source": {
+      "id": "33",
+      "row": 29,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_17"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_30",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Carlos went to a sports store to buy running shoes. Running shoes were on sale, with prices reduced by $20\\%$ on every pair of shoes. Carlos also knew that he had to pay a $7.5\\%$ sales tax on the discounted price. He had $$43$ dollars. What is the original (before discount) price of the most expensive shoes he could afford to buy? ",
+    "choices": {},
+    "gold_answers": [
+      "50"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 30,
+      "original_id": 36
+    },
+    "source": {
+      "id": "36",
+      "row": 30,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_2"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_31",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "When $n$ standard six-sided dice are rolled, the product of the numbers rolled can be any of $936$ possible values. What is $n$?",
+    "choices": {},
+    "gold_answers": [
+      "11"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 31,
+      "original_id": 40
+    },
+    "source": {
+      "id": "40",
+      "row": 31,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_23"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_32",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Suppose that $a$, $b$, $c$ and $d$ are positive integers satisfying all of the following relations.\n\\[abcd=2^6\\cdot 3^9\\cdot 5^7\\]\n\\[\\text{lcm}(a,b)=2^3\\cdot 3^2\\cdot 5^3\\]\n\\[\\text{lcm}(a,c)=2^3\\cdot 3^3\\cdot 5^3\\]\n\\[\\text{lcm}(a,d)=2^3\\cdot 3^3\\cdot 5^3\\]\n\\[\\text{lcm}(b,c)=2^1\\cdot 3^3\\cdot 5^2\\]\n\\[\\text{lcm}(b,d)=2^2\\cdot 3^3\\cdot 5^2\\]\n\\[\\text{lcm}(c,d)=2^2\\cdot 3^3\\cdot 5^2\\]\nWhat is $\\text{gcd}(a,b,c,d)$?",
+    "choices": {},
+    "gold_answers": [
+      "3"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 32,
+      "original_id": 41
+    },
+    "source": {
+      "id": "41",
+      "row": 32,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_24"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_33",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "A $3-4-5$ right triangle is inscribed in circle $A$, and a $5-12-13$ right triangle is inscribed in circle $B$. Find the ratio of the area of circle $A$ to the area of circle $B$. The final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. What is $m+n$?",
+    "choices": {},
+    "gold_answers": [
+      "194"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 33,
+      "original_id": 43
+    },
+    "source": {
+      "id": "43",
+      "row": 33,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_3"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_34",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "Jackson's paintbrush makes a narrow strip with a width of $6.5$ millimeters. Jackson has enough paint to make a strip $25$ meters long. How many square centimeters of paper could Jackson cover with paint?",
+    "choices": {},
+    "gold_answers": [
+      "1625"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 34,
+      "original_id": 44
+    },
+    "source": {
+      "id": "44",
+      "row": 34,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_4"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_35",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "You are playing a game. A $2 \\times 1$ rectangle covers two adjacent squares (oriented either horizontally or vertically) of a $3 \\times 3$ grid of squares, but you are not told which two squares are covered. Your goal is to find at least one square that is covered by the rectangle. A \"turn\" consists of you guessing a square, after which you are told whether that square is covered by the hidden rectangle. What is the minimum number of turns you need to ensure that at least one of your guessed squares is covered by the rectangle?",
+    "choices": {},
+    "gold_answers": [
+      "4"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 35,
+      "original_id": 45
+    },
+    "source": {
+      "id": "45",
+      "row": 35,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_5"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_36",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "When the roots of the polynomial \n\\[P(x)  = (x-1)^1 (x-2)^2 (x-3)^3 \\cdot \\cdot \\cdot (x-10)^{10}\\]\nare removed from the number line, what remains is the union of $11$ disjoint open intervals. On how many of these intervals is $P(x)$ positive?",
+    "choices": {},
+    "gold_answers": [
+      "6"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 36,
+      "original_id": 46
+    },
+    "source": {
+      "id": "46",
+      "row": 36,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_6"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_37",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "For how many integers $n$ does the expression\\[\\sqrt{\\frac{\\log (n^2) - (\\log n)^2}{\\log n - 3}}\\]represent a real number, where log denotes the base $10$ logarithm?",
+    "choices": {},
+    "gold_answers": [
+      "901"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 37,
+      "original_id": 47
+    },
+    "source": {
+      "id": "47",
+      "row": 37,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_7"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_38",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many nonempty subsets $B$ of ${0, 1, 2, 3, \\cdots, 12}$ have the property that the number of elements in $B$ is equal to the least element of $B$? For example, $B = {4, 6, 8, 11}$ satisfies the condition.",
+    "choices": {},
+    "gold_answers": [
+      "144"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 38,
+      "original_id": 48
+    },
+    "source": {
+      "id": "48",
+      "row": 38,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_8"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_39",
+    "dataset": "amc2023",
+    "split": "test",
+    "category": "math",
+    "task_type": "math",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the area of the region in the coordinate plane defined by\n$| | x | - 1 | + | | y | - 1 | \\le 1$?",
+    "choices": {},
+    "gold_answers": [
+      "8"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 39,
+      "original_id": 49
+    },
+    "source": {
+      "id": "49",
+      "row": 39,
+      "url": "https://artofproblemsolving.com/wiki/index.php/2023_AMC_12B_Problems/Problem_9"
+    }
+  }
+]

@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1.4cm,y=1.0cm,font=\sffamily\small]
+  % Section 4.4 printed assignment and relative differences of Table-1 means.
+  \foreach \x in {0,1,2,3,4,5} {
+    \draw[black!12] (\x,0.4) -- (\x,2.65);
+    \node[anchor=north,font=\sffamily\scriptsize,text=muted]
+      at (\x,0.3) {\x};
+  }
+  \node[anchor=east] at (-0.25,2.15) {vs. RAG Agent};
+  \node[anchor=east] at (-0.25,0.9) {vs. Direct};
+
+  \foreach \printed/\computed/\row in {4.7/3.05/2.15,3.1/4.71/0.9} {
+    \draw[black!35,line width=1.3pt]
+      (\printed,\row) -- (\computed,\row);
+    \fill[warn] (\printed,\row) circle (3.0pt);
+    \fill[good] (\computed-0.045,\row-0.063)
+      rectangle (\computed+0.045,\row+0.063);
+    \node[anchor=south,text=warn] at (\printed,\row+0.11)
+      {+\pgfmathprintnumber[fixed,precision=1]{\printed}\%};
+    \node[anchor=north,text=good] at (\computed,\row-0.11)
+      {+\pgfmathprintnumber[fixed,precision=2,zerofill]{\computed}\%};
+  }
+
+  \fill[warn] (0.55,3.25) circle (3.0pt);
+  \node[anchor=west] at (0.68,3.25) {Printed (\S4.4)};
+  \fill[good] (2.9,3.187) rectangle (2.99,3.313);
+  \node[anchor=west] at (3.08,3.25) {Recomputed (Table 1)};
+\end{tikzpicture}

@@ -1,0 +1,51 @@
+\begin{frame}{Direct and Search-o1 compute budgets}
+  \begin{center}
+  \begin{tikzpicture}[
+      x=1cm, y=1cm, font=\scriptsize,
+      flow/.style={draw=unirot, fill=unirot!4, rounded corners=2pt,
+                   align=center, inner sep=3pt, minimum height=0.7cm},
+      arr/.style={-{Latex[length=1.6mm]}, draw=black!65, thick}]
+
+    \node[anchor=east] at (0.8,1.5) {\textbf{Direct}};
+    \node[flow, text width=2.2cm] (direct) at (2.7,1.5) {main reasoning};
+    \node[flow, text width=1.2cm] (da) at (9.3,1.5) {answer};
+    \draw[arr] (direct) -- node[above] {one generation stream} (da);
+
+    \node[anchor=east] at (0.8,0.0) {\textbf{Search-o1}};
+    \node[flow, text width=2.2cm] (main) at (2.7,0.0) {main reasoning\\continuation};
+    \node[flow, text width=1.2cm] (sa) at (9.3,0.0) {answer};
+    \node[flow, text width=2.2cm] (fetch) at (2.7,-1.6) {search + fetch};
+    \node[flow, text width=2.2cm] (refiner) at (6.8,-1.6) {refiner call};
+
+    \draw[arr] (main) -- node[above] {finish} (sa);
+    \draw[arr] (main.south) -- node[left] {query} (fetch.north);
+    \draw[arr] (fetch) -- node[below] {page text} (refiner);
+    \draw[arr] (refiner.north) -- (6.8,-0.7)
+      -- node[above] {selected information} (3.9,-0.7)
+      -- (main.south east);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{-0.4em}
+  \small
+  \textbf{Per-call cap $\neq$ total budget}\quad all main + refiner calls
+
+  \smallskip
+  \textbf{Unreported}\quad method-level tokens, latency, cost
+
+  \begin{block}{A controlled raw vs. refined comparison}
+    \footnotesize
+    Same queries $\cdot$ same documents $\cdot$ same total generated-token budget
+  \end{block}
+
+  \note{1:00, until 26:00. Trace a search from the main chain to the
+  retriever and refiner, then back to the same main chain. Each refinement
+  adds a model call to the question's total budget. The paper gives
+  per-call caps. Method-level token use, latency, and cost remain open.
+
+  For the control, replay the same queries and documents. Compare the raw
+  pages with the refiner output under an equal generated-token allowance.
+  Count refiner output against that allowance. Record input tokens and
+  latency separately because the context lengths can differ. This design
+  targets the evidence interface on a fixed search trajectory.}
+\end{frame}

@@ -1,0 +1,63 @@
+\begin{frame}{Agentic RAG: Another Example}
+  % \small
+  % \textbf{The authors' concern}\par
+  % Long or redundant passages enter the main reasoning context.
+  % Irrelevant details can distract from the current reasoning step.
+
+  \medskip
+  \textbf{Question \(\questionVar\)}\par
+  A museum holding Hanna Varis's work has about \textbf{65,000} of what?
+
+  \textbf{Reasoning \(\reasoningVar\)}
+
+  \textquotedblleft Okay, let's tackle this question. The user is asking \dots \textquotedblright
+  
+  \(\leadsto\ \) Performs kind of good searches, finding out \dots
+  
+  \smallskip
+  \setbeamercolor{failure evidence}{fg=ink,bg=blue!6}
+  \begin{beamercolorbox}[wd=\linewidth,sep=1ex,rounded=true]{failure evidence}
+    \textbf{Work located in the Albertina Museum in Austria}\hfill{\scriptsize Text retrieved at turn 4}\par
+    \textquotedblleft\ldots{} $\thicksim $ \textbf{65,000 drawings} and
+    $\thicksim $ \textcolor{muted}{1 million old master prints}
+    \ldots\textquotedblright
+  \end{beamercolorbox}
+
+  \medskip
+  \(\leadsto\ \) But keeps performing searches \hspace*{.07cm} 
+  \begin{tikzpicture}[
+    node distance=0.7cm,
+    trace box/.style={rounded corners=3pt, draw=muted!45, fill=black!2,
+      text width=.2cm, minimum height=.2cm, align=center, inner sep=4pt},
+    trace arrow/.style={-{Latex[length=2mm]}, thick, draw=muted}
+  ]
+    \node[trace box,fill=blue!6] (evidence) {};
+    \node[trace box,right=of evidence,fill=blue!6] (requests) {};
+    \node[trace box,right=of requests,fill=blue!6] (limit) {};
+    \draw[trace arrow] (evidence) -- (requests);
+    \draw[trace arrow] (requests) -- (limit);
+  \end{tikzpicture} \hspace*{.07cm} 
+  \dots
+
+  \begin{itemize}
+    \item[\textrightarrow] Searches often contain either too much or too little information
+    \item[\textrightarrow] The model's context window fills up quickly
+    \item[\textrightarrow] Efficient information extraction is difficult to implement
+  \end{itemize}
+
+
+  \medskip
+  \raggedright
+  \src{Paper \S3.2 and \S3.4 \quad HotpotQA dev\_176, local pool, turns 4--8}
+
+  \note{The authors argue that unfiltered pages can interrupt the flow of
+  reasoning. In our run, the agent retrieved the Albertina text at turn 4
+  and the artist's paragraph at turn 5. Both needed facts were now in
+  context. It requested three more museum pages. Two URLs were absent from
+  the pool and the third request hit the fetch limit. The eighth turn
+  ended without an answer. This trace shows continued tool use with
+  sufficient evidence already available. To attribute the extra requests
+  to document length or to measure the benefit of refinement, we would
+  need a controlled comparison. Std-RAG also got this answer right.
+  Local trace: HotpotQA dev 176, kandidaten pool 001, tool events 4--8.}
+\end{frame}

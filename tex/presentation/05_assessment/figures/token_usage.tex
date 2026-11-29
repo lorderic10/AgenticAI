@@ -1,0 +1,54 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+\begin{tikzpicture}
+  \definecolor{plotInput}{HTML}{5B6E96}
+  \definecolor{plotOutput}{HTML}{C68133}
+
+  % Mean of each method's per-question totals across 43 matched pool questions.
+  \begin{axis}[
+    width=13.8cm,
+    height=3.3cm,
+    xbar stacked,
+    bar width=9pt,
+    xmin=0, xmax=9300,
+    ymin=0.5, ymax=4.65,
+    ytick={1,2,3,4},
+    yticklabels={Search-o1,Agentic RAG,Std RAG,Direct},
+    xtick={0,2000,4000,6000,8000},
+    xlabel={Mean tokens per question},
+    scaled x ticks=false,
+    axis lines=left,
+    tick align=outside,
+    ytick style={draw=none},
+    xmajorgrids,
+    grid style={black!14},
+    font=\sffamily\scriptsize,
+    area legend,
+    legend columns=2,
+    legend style={draw=none, at={(1,1.02)}, anchor=south east},
+  ]
+    \addplot[
+      fill=plotInput,draw=none,
+      point meta=explicit symbolic,
+      nodes near coords={\pgfplotspointmeta},
+      every node near coord/.append style={text=white},
+    ] coordinates
+      {(60.512,4) [] (827.395,3) [827] (8024,2) [8,024] (4531.116,1) [4,531]};
+    \addplot[
+      fill=plotOutput,draw=none,
+      nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+    ] coordinates
+      {(1301.791,4) (1057.023,3) (893.814,2) (1321.488,1)};
+    \legend{Input tokens,Output tokens}
+
+    \coordinate (directInput) at (axis cs:30.256,4);
+  \end{axis}
+  % Direct's input segment is too narrow for an interior label.
+  \draw[plotInput,thin] ([yshift=4.5pt]directInput) -- ++(2pt,2.5pt)
+    node[anchor=south west,inner sep=0.5pt,font=\sffamily\scriptsize]{61};
+\end{tikzpicture}
+\end{document}

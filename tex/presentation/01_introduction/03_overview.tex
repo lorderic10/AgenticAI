@@ -1,0 +1,43 @@
+\begin{frame}{Search-o1 in context}
+  \small
+  \begin{description}[23 Nov 2026]
+    \setlength{\itemsep}{0.7em}
+    \item[2023--24] \textbf{AutoGen, LangGraph, OpenAI Swarm}\\
+      {\footnotesize Agent conversations \(\cdot\) stateful workflows \(\cdot\) experimental handoffs}
+    \item[9 Jan 2025] \textbf{Search-o1 preprint}\\
+      {\footnotesize Custom Python controller \(\cdot\) vLLM \(\cdot\) Bing Web Search \(\cdot\) Jina Reader}
+    \item[Mar 2025] \textbf{Search-R1}\\
+      {\footnotesize Search-o1 as a baseline for search trained with reinforcement learning}
+    \item[Nov 2025] \textbf{Search-o1 at EMNLP}\\
+      {\footnotesize Main conference proceedings, Suzhou}
+    \item[Jul 2026] \textbf{MemSearch-o1 at ACL}\\
+      {\footnotesize Search-o1 prompting and refinement baseline \(\cdot\) structured search memory}
+    \item[23 Nov 2026] \textbf{731 citations}\\
+      {\footnotesize OpenAlex snapshot}
+  \end{description}
+
+  \medskip
+  \src{\href{https://www.microsoft.com/en-us/research/blog/autogen-enabling-next-generation-large-language-model-applications/}{AutoGen}
+    \quad \href{https://www.langchain.com/blog/langgraph-cloud}{LangGraph}
+    \quad \href{https://cookbook.openai.com/examples/orchestrating_agents}{Swarm}
+    \quad \href{https://arxiv.org/abs/2501.05366}{arXiv}
+    \quad \href{https://github.com/RUC-NLPIR/Search-o1}{Search-o1 code}
+    \quad \href{https://arxiv.org/html/2503.09516v1}{Search-R1}
+    \quad \href{https://aclanthology.org/2025.emnlp-main.276/}{EMNLP}
+    \quad \href{https://aclanthology.org/2026.acl-long.41/}{MemSearch-o1}
+    \quad \href{https://openalex.org/keywords/large-reasoning-models}{OpenAlex}}
+
+  \note{1:00, until 02:00. AutoGen was public in September 2023.
+  LangGraph released its first stable version in June 2024. OpenAI
+  published the Swarm handoff example in October 2024. In Search-o1's
+  released code, a Python loop coordinates vLLM generation, Bing search,
+  and Jina page retrieval.
+
+  The January preprint was already a comparison point by March.
+  Search-R1 adapts Search-o1 as an inference baseline and trains models
+  to reason with search. MemSearch-o1 follows its prompting setup and
+  uses the original refinement strategy as a baseline for memory organised
+  across search steps. The conference version appeared at EMNLP in
+  November 2025. The citation count is the OpenAlex listing checked on
+  23 November 2026.}
+\end{frame}

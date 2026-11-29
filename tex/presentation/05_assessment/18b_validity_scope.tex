@@ -1,0 +1,83 @@
+\begin{frame}{External and conclusion validity}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{External validity}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item QwQ-32B-Preview as primary backbone
+          \item Sky-T1 and R1-Distill on four tasks each
+          \item Time-dependent web evidence (Bing / Jina)
+        \end{itemize}
+
+        \medskip
+        \textbf{One additional solved item}\par\smallskip
+        \centering
+        \begin{tikzpicture}[x=0.78cm,y=0.68cm,font=\sffamily\scriptsize]
+          \foreach \tick in {1,2,3} {
+            \draw[black!12] (\tick,0.6) -- (\tick,3.4);
+          }
+          \draw[black!50] (0,0.6) -- (0,3.4);
+          \foreach \label/\sampleSize/\row/\printed in {
+              GPQA-D/198/3/0.51,
+              AMC23/40/2/2.5,
+              AIME24/30/1/3.33} {
+            \pgfmathsetmacro{\itemDelta}{100/\sampleSize}
+            \fill[unirot!65] (0,\row-0.18)
+              rectangle (\itemDelta,\row+0.18);
+            \node[anchor=east] at (-0.12,\row)
+              {\label\enspace $(n=\sampleSize)$};
+            \node[anchor=west] at (\itemDelta+0.08,\row)
+              {\printed};
+          }
+          \foreach \tick in {0,1,2,3} {
+            \node[anchor=north,text=muted] at (\tick,0.45) {\tick};
+          }
+          \node[anchor=north] at (1.65,-0.05) {Pass@1 step (pp)};
+        \end{tikzpicture}
+
+        \raggedright
+        \smallskip
+        \src{Appendix C. Step size from $100/n$ percentage points.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Conclusion validity}
+        \footnotesize
+        \textbf{``Consistently''}\par\smallskip
+        Reasoning tasks \enspace 3 wins, 2 ties vs.\ RAG Agent\\
+        2Wiki EM $-0.4$ pp vs.\ RAG Agent
+
+        \medskip
+        \textbf{``Expert-level''}\par\smallskip
+        Cross-domain average and own-field scores\\
+        Chemistry \enspace Search-o1 40.7\%, chemists 72.6\%
+
+        \medskip
+        \textbf{``Trustworthy''}\par\smallskip
+        Answer scores + selected traces\\
+        Process quality still open
+
+        \medskip
+        \src{Search-o1 Tables 1, 3, and 4.}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \note{1:00, until 25:00. On the left, distinguish the main QwQ evaluation
+  from the two additional backbone checks on four reasoning tasks in Table 2.
+  The live retrieval environment also limits transfer across runs and dates.
+  The small chart shows the resolution of the reported point estimates.
+  One additional solved item changes Pass@1 by 100/n percentage
+  points. This gives about 0.51 for GPQA Diamond, 2.5 for AMC23, and 3.33 for
+  AIME24. It illustrates the granularity of these small evaluation sets.
+
+  On the right, tie each claim to the corresponding measurements. The three
+  wins and two ties compare Search-o1 with RAG Agent
+  on the five QwQ reasoning benchmarks in Table 1. The QA counterexample is
+  metric-specific: 2Wiki exact match is 58.0 versus 58.4 for RAG Agent, while
+  token F1 is slightly higher for Search-o1. For expert-level language, compare
+  the chemistry specialists with Search-o1 in their own field on Extended.
+  The aggregate reflects performance across all three fields. The answer
+  scores and selected examples leave reasoning quality to be evaluated
+  separately.}
+\end{frame}

@@ -1,0 +1,442 @@
+\clearpage
+\appendix
+
+\section*{Appendix}
+% \startcontents[sections]
+% \printcontents[sections]{l}{1}{\setcounter{tocdepth}{3}}
+
+% \clearpage
+
+
+
+
+
+
+\section{Instruction Templates}
+\label{app:instructions}
+
+\subsection{Instructions for Search-o1}
+\label{app:instruction_search_o1}
+
+\begin{tcolorbox}[
+    colframe = gray,       % 边框颜色
+    colback = gray!5!white,             % 背景颜色
+    coltitle = white,                   % 标题字体颜色
+    coltext = black,                    % 文字颜色
+    fonttitle = \bfseries,              % 标题字体加粗
+    title = Instruction for Search-o1,  % 标题内容
+    boxrule = 1pt,                      % 边框宽度
+    arc = 2mm,                          % 边角圆润
+    width = \linewidth,                 % 宽度
+    left = 7pt,                         % 左边距
+    right = 7pt,                        % 右边距
+    top = 5pt,                          % 上边距
+    bottom = 5pt                        % 下边距
+]
+\fontsize{8.5pt}{10pt}\selectfont
+You are a reasoning assistant with the ability to perform web searches to help you answer the user's question accurately. You have special tools:\\
+To perform a search: write {<|begin\_search\_query|>} your query here {<|end\_search\_query|>}.\\
+Then, the system will search and analyze relevant web pages, then provide you with helpful information in the format {<|begin\_search\_result|>} ...search results... {<|end\_search\_result|>}.\\
+You can repeat the search process multiple times if necessary. The maximum number of search attempts is limited to \{MAX\_SEARCH\_LIMIT\}.\\
+Once you have all the information you need, continue your reasoning.\\
+Example:\\
+Question: ``...''\\
+Assistant thinking steps:\\
+- I might need to look up details about ...\\
+Assistant:\\
+{<|begin\_search\_query|>}...{<|end\_search\_query|>}\\
+(System returns processed information from relevant web pages)\\
+Assistant continues reasoning with the new information...\\
+Remember:\\
+- Use {<|begin\_search\_query|>} to request a web search and end with {<|end\_search\_query|>}.\\
+- When done searching, continue your reasoning.
+\end{tcolorbox}
+
+\begin{tcolorbox}[
+    colframe = gray,       % 边框颜色
+    colback = gray!5!white,             % 背景颜色
+    coltitle = white,                   % 标题字体颜色
+    coltext = black,                    % 文字颜色
+    fonttitle = \bfseries,              % 标题字体加粗
+    title = Instruction for Reason-in-Documents,  % 标题内容
+    boxrule = 1pt,                      % 边框宽度
+    arc = 2mm,                          % 边角圆润
+    width = \linewidth,                 % 宽度
+    left = 7pt,                         % 左边距
+    right = 7pt,                        % 右边距
+    top = 5pt,                          % 上边距
+    bottom = 5pt                        % 下边距
+]
+\fontsize{8.5pt}{10pt}\selectfont
+Task Instruction:\\
+You are tasked with reading and analyzing web pages based on the following inputs: Previous Reasoning Steps, Current Search Query, and Searched Web Pages. Your objective is to extract relevant and helpful information for Current Search Query from the Searched Web Pages and seamlessly integrate this information into the Previous Reasoning Steps to continue reasoning for the original question.\\
+Guidelines:\\
+1. Analyze the Searched Web Pages:\\
+- Carefully review the content of each searched web page.\\
+- Identify factual information that is relevant to the Current Search Query and can aid in the reasoning process for the original question.\\
+2. Extract Relevant Information:\\
+- Select the information from the Searched Web Pages that directly contributes to advancing the Previous Reasoning Steps.\\
+- Ensure that the extracted information is accurate and relevant.\\
+3. Output Format:\\
+- If the web pages provide helpful information for current search query: Present the information beginning with `Final Information` as shown below.\\
+Final Information\\
+\text{[Helpful information]}\\
+- If the web pages do not provide any helpful information for current search query: Output the following text.\\
+Final Information\\
+No helpful information found.\\
+Inputs:\\
+- Previous Reasoning Steps:  \\
+\{prev\_reasoning\}\\
+- Current Search Query:\\
+\{search\_query\}\\
+- Searched Web Pages:\\
+\{document\}\\
+Now you should analyze each web page and find helpful information based on the current search query ``\{search\_query\}'' and previous reasoning steps.
+\end{tcolorbox}
+
+
+
+\subsection{Instructions for Standard RAG}
+\label{app:instruction_standard_rag}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color
+    coltext=black,                    % Text color
+    fonttitle=\bfseries,              % Bold title font
+    title=Instruction for Standard RAG,  % Title content
+    boxrule=1pt,                      % Border width
+    arc=2mm,                          % Rounded corners
+    width=\linewidth,                 % Width
+    left=7pt,                         % Left margin
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+You are a knowledgeable assistant that utilizes the provided documents to answer the user's question accurately.
+
+Question:  
+\{question\}
+
+Documents:  
+\{documents\}
+
+Guidelines:
+
+- Analyze the provided documents to extract relevant information. Synthesize the information to formulate a coherent and accurate answer.
+
+- Ensure that your response directly addresses the user's question using the information from the documents.
+\end{tcolorbox}
+
+
+\subsection{Instructions for RAG Agent}
+\label{app:instruction_rag_agent}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color,
+    coltext=black,                    % Text color,
+    fonttitle=\bfseries,              % Bold title font,
+    title=Instruction for RAG Agent,  % Title content,
+    boxrule=1pt,                      % Border width,
+    arc=2mm,                          % Rounded corners,
+    width=\linewidth,                 % Width,
+    left=7pt,                         % Left margin,
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+You are a reasoning assistant with the ability to perform web searches and retrieve webpage content to help you answer the user’s question accurately. You have special tools:
+
+- To perform a search: Write `<|begin\_search\_query|>' your query here `<|end\_search\_query|>'.  
+
+  The system will call the web search API with your query and return the search results in the format `<|begin\_search\_result|> ...search results... <|end\_search\_result|>'.  
+  
+  The search results will include a list of webpages with titles, URLs, and snippets (but not full content).
+
+- To retrieve full page content: After receiving the search results, if you need more detailed information from specific URLs, write `<|begin\_url|> url1, url2, ... <|end\_url|>'.  
+
+  The system will fetch the full page content of those URLs and return it as `<|begin\_full\_page|> ...full page content... <|end\_full\_page|>'.
+
+You can repeat the search process multiple times if necessary. The maximum number of search attempts is limited to \{MAX\_SEARCH\_LIMIT\}.  
+You can fetch up to \{MAX\_URL\_FETCH\} URLs for detailed information.
+
+Once you have all the information you need, continue your reasoning.
+
+Example:
+
+Question: ``...''
+
+Assistant thinking steps:
+- I need to find out ...
+
+Assistant:
+`<|begin\_search\_query|>...<|end\_search\_query|>'
+
+(System returns search results)
+
+Assistant:
+`<|begin\_search\_result|> ...search results without full page... <|end\_search\_result|>'
+
+Assistant thinks: The search results mention several URLs. I want full details from one of them.
+
+Assistant:
+`<|begin\_url|>http://...<|end\_url|>'
+
+(System returns full page content)
+
+Assistant:
+`<|begin\_full\_page|> ...full page content... <|end\_full\_page|>'
+
+Now the assistant has enough information and can continue reasoning.
+
+Remember:
+
+- Use `<|begin\_search\_query|>' to request a web search and end with `<|end\_search\_query|>'.
+
+- Use `<|begin\_url|>' to request full page content and end with `<|end\_url|>'.
+
+- When done retrieving information, continue your reasoning.
+\end{tcolorbox}
+
+
+
+
+\subsection{Task-Specific Instructions}
+\label{app:instruction_task_specific}
+
+
+\subsubsection{Open-Domain QA Tasks Instruction}
+\label{app:instruction_openqa}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color,
+    coltext=black,                    % Text color,
+    fonttitle=\bfseries,              % Bold title font,
+    title=Instruction for Open-Domain QA Tasks,  % Title content,
+    boxrule=1pt,                      % Border width,
+    arc=2mm,                          % Rounded corners,
+    width=\linewidth,                 % Width,
+    left=7pt,                         % Left margin,
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+Please answer the following question.
+
+You should provide your final answer in the format \textbackslash{}boxed\{YOUR\_ANSWER\}.
+
+Question:  
+
+\{question\}
+\end{tcolorbox}
+
+
+
+\subsubsection{Math Tasks Instruction}
+\label{app:instruction_math}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color
+    coltext=black,                    % Text color
+    fonttitle=\bfseries,              % Bold title font
+    title=Instruction for Math Tasks,  % Title content
+    boxrule=1pt,                      % Border width
+    arc=2mm,                          % Rounded corners
+    width=\linewidth,                 % Width
+    left=7pt,                         % Left margin,
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+Please answer the following math question.
+
+You should provide your final answer in the format \textbackslash{}boxed\{YOUR\_ANSWER\}.
+
+Question:
+
+\{question\}
+\end{tcolorbox}
+
+
+\subsubsection{Multi-choice Tasks Instruction}
+\label{app:instruction_multi_choice}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color
+    coltext=black,                    % Text color
+    fonttitle=\bfseries,              % Bold title font
+    title=Instruction for Multi-choice Tasks,  % Title content
+    boxrule=1pt,                      % Border width
+    arc=2mm,                          % Rounded corners
+    width=\linewidth,                 % Width
+    left=7pt,                         % Left margin,
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+You are to answer the following multiple-choice question by selecting the correct option.
+
+Your final choice should be one of the letters A, B, C, or D. Do not include any answer content beyond the choice letter.
+
+You should provide your final choice in the format \textbackslash{}boxed\{YOUR\_CHOICE\}.
+
+Question:  
+\{question\}
+\end{tcolorbox}
+
+
+\subsubsection{Code Tasks Instruction}
+\label{app:instruction_code}
+
+\begin{tcolorbox}[
+    colframe=gray,       % Border color
+    colback=gray!5!white,             % Background color
+    coltitle=white,                   % Title font color
+    coltext=black,                    % Text color
+    fonttitle=\bfseries,              % Bold title font
+    title=Instruction for Code Tasks,  % Title content
+    boxrule=1pt,                      % Border width
+    arc=2mm,                          % Rounded corners
+    width=\linewidth,                 % Width
+    left=7pt,                         % Left margin,
+    right=7pt,                        % Right margin,
+    top=5pt,                          % Top margin,
+    bottom=5pt                        % Bottom margin
+]
+\fontsize{8.5pt}{10pt}\selectfont
+Generate a correct Python program that passes all tests for the given problem. You should provide your final code within a Python code block using triple backticks.
+\begin{verbatim}
+```python
+# YOUR CODE HERE
+```
+\end{verbatim}
+
+Problem Title: \{question\_title\}
+
+Problem Statement:
+
+\{question\}
+\end{tcolorbox}
+
+
+\subsection{Additional Notes}
+For all the instructions above, we input them as user prompts, not system prompts. The task-specific instructions in~\ref{app:instruction_task_specific} are used for the QwQ-32B-Preview model. For non-reasoning models like Qwen2.5-32B-Instruct, Qwen2.5-72B-Instruct, and Llama3.3-70B-Instruct, etc., we add a Chain-of-Thought prompt "You should think step by step to solve it." before the question to explicitly make these models reason before giving the final answer.
+
+
+
+\section{Case Study}
+\label{app:case}
+Tables~\ref{tab:case_gpqa}, \ref{tab:case_math}, and \ref{tab:case_qa} present examples of outputs from our Search-o1 model on the GPQA, AMC2023, and HotpotQA datasets, respectively. The model-generated search queries are enclosed within \green{<|begin\_search\_query|>} and \green{<|end\_search\_query|>}, while the refined search results are enclosed within \blue{<|begin\_search\_result|>} and \blue{<|end\_search\_result|>}. We observe that our Reason-in-Documents mechanism provides coherent information that effectively meets the information needs of the model's current reasoning step and seamlessly integrates with the preceding reasoning process.
+
+
+
+\begin{table*}[!t]
+    \centering
+    \caption{An example from Search-o1 on GPQA dataset, with special symbols used in the search queries and search results highlighted in \green{green box} and \blue{blue box}, respectively.}
+    \fontsize{9pt}{11pt}\selectfont
+    \begin{tabular}{p{0.98\linewidth}}
+    \midrule
+        \rowcolor{gray!20}\textbf{Example \#1 from GPQA Dataset} \\
+    \midrule
+        \textbf{Question:} \\
+        trans-cinnamaldehyde was treated with methylmagnesium bromide, forming product 1.\\1 was treated with pyridinium chlorochromate, forming product 2.\\3 was treated with (dimethyl(oxo)-l6-sulfaneylidene)methane in DMSO at elevated temperature, forming product 3.\\how many carbon atoms are there in product 3? Choices:\\(A) 10\\(B) 11\\(C) 14\\(D) 12\\
+        \textbf{Labeled Answer:} \\
+        B \\
+    \midrule
+        \rowcolor{gray!20}
+        \textbf{Model Output by Search-o1}\\
+    \midrule
+        Alright, so I have this problem here about some chemical reactions, and I need to figure out how many carbon atoms are in the final product, which is product 3. Let's break this down step by step.\\First, there's trans-cinnamaldehyde, and it's being treated with methylmagnesium bromide to form product 1. I know that methylmagnesium bromide is a Grignard reagent, which is nucleophilic and usually adds to carbonyl compounds. So, trans-cinnamaldehyde has a carbonyl group, right? It's an aldehyde, so it has a C=O bond. The Grignard reagent should attack the carbonyl carbon, adding the methyl group and turning the aldehyde into an alcohol, I think. But let me make sure.\\Wait, maybe I should look up what exactly happens when a Grignard reagent reacts with an aldehyde. Let me try to search for that.
+        \\\green{<|begin\_search\_query|>}reaction of grignard reagent with aldehyde\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Reacting a Grignard reagent with an aldehyde results in the formation of a secondary alcohol, incorporating one additional carbon atom from the Grignard reagent. Therefore, if trans-cinnamaldehyde (9 carbon atoms) reacts with methylmagnesium bromide (1 carbon atom), the resulting product (product 1) will have 10 carbon atoms. Subsequent protonation to form product 2 and further reactions to form product 3 do not change the carbon atom count, assuming no carbon is added or removed in those steps. Hence, product 3 should have 10 carbon atoms.\blue{<|end\_search\_result|>}\\
+        Hmm, according to this, product 1 should have 10 carbon atoms, starting from trans-cinnamaldehyde, which has 9 carbon atoms, plus the methyl group from the Grignard reagent, adding one more carbon atom. That makes sense.\\Next, product 1 is treated with pyridinium chlorochromate to form product 2. Pyridinium chlorochromate (PCC) is used for oxidations, particularly for oxidizing primary alcohols to aldehydes or secondary alcohols to ketones. Since product 1 is a secondary alcohol (from the previous step), PCC should oxidize it to a ketone. Again, this shouldn't change the number of carbon atoms; it's just changing the functional group.\\
+        ...
+        \\Alternatively, perhaps the initial trans-cinnamaldehyde has more or fewer carbon atoms than I thought. Let me confirm its structure.
+        \\\green{<|begin\_search\_query|>}structure of trans-cinnamaldehyde\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Trans-cinnamaldehyde, also known as (E)-cinnamaldehyde, has the molecular formula C9H8O. It consists of a phenyl ring connected to a propenal group via a double bond, forming a conjugated system that makes the molecule planar. The structure comprises 9 carbon atoms, 8 hydrogen atoms, and 1 oxygen atom, with the functional groups indicating its reactivity in chemical transformations.\blue{<|end\_search\_result|>}\\
+        Yes, confirmed: trans-cinnamaldehyde has 9 carbon atoms.\\Now, reacting with methylmagnesium bromide, which provides a methyl group (-CH3), adds one carbon atom, making product 1 have 10 carbon atoms.\\Then, oxidation with PCC to convert the alcohol to a ketone doesn't change the carbon skeleton, so product 2 still has 10 carbon atoms.\\
+        ...
+        \\Therefore, starting from 9 carbon atoms in trans-cinnamaldehyde, adding one carbon atom from the Grignard reagent to make 10, and then adding another carbon atom in the cyclopropanation to make 11.\\So, the final answer is \boxed{B}\\
+    \bottomrule
+    \end{tabular}
+    \label{tab:case_gpqa}
+\end{table*}
+
+
+
+\begin{table*}[!t]
+    \centering
+    \caption{An example from Search-o1 on AMC2023 dataset, with special symbols used in the search queries and search results highlighted in \green{green box} and \blue{blue box}, respectively.}
+    \fontsize{9pt}{11pt}\selectfont
+    \begin{tabular}{p{0.98\linewidth}}
+    \midrule
+        \rowcolor{gray!20}\textbf{Example \#2 from AMC2023 Dataset} \\
+    \midrule
+        \textbf{Question:} \\
+        There is a unique sequence of integers $a_1, a_2, \cdots a_{2023}$ such that\[\tan2023x = \frac{a_1 \tan x + a_3 \tan^3 x + a_5 \tan^5 x + \cdots + a_{2023} \tan^{2023} x}{1 + a_2 \tan^2 x + a_4 \tan^4 x \cdots + a_{2022} \tan^{2022} x}\]whenever $\tan 2023x$ is defined. What is $a_{2023}?$\\
+        \textbf{Labeled Answer:} \\
+        -1 \\
+    \midrule
+        \rowcolor{gray!20}
+        \textbf{Model Output by Search-o1}\\
+    \midrule
+        Alright, so I've got this problem here involving trigonometric identities, specifically with the tangent function. The equation given is:\\
+        % \[\tan 2023x = \frac{a_1 \tan x + a_3 \tan^3 x + a_5 \tan^5 x + \cdots + a_{2023} \tan^{2023} x}{1 + a_2 \tan^2 x + a_4 \tan^4 x + \cdots + a_{2022} \tan^{2022} x}\]
+        ...
+        \\
+        And I need to find the value of \( a_{2023} \).\\First off, I know that there are multiple-angle identities for tangent, but I'm not sure if there's a direct formula for such a high multiple like 2023. Maybe there's a general formula for \( \tan nx \) in terms of \( \tan x \), and perhaps this problem is asking for the coefficients in that expansion.
+        \\
+        ...
+        \\
+        Wait, I remember that tangent of multiple angles can be expressed using the Bernoulli polynomials or something similar, but I'm not sure. Maybe I need to search for a general formula for \( \tan nx \).\\Let me try to search for \"tangent multiple angle formula\" to see if there's a general expression.\\
+        \green{<|begin\_search\_query|>}tangent multiple angle formula\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}The recursive formula for tan(nθ) is given by:\[ \tan(n\theta) = \frac{\tan[(n-1)\theta] + \tan\theta}{1 - \tan[(n-1)\theta]\tan\theta} \]This formula can be used iteratively to compute tan(nθ) for any integer n, making it particularly useful for large values of n, such as n=2023, as encountered in the problem. This approach avoids the complexity of deriving high-degree polynomial expressions directly and leverages the tangent addition formula in a step-by-step manner.\blue{<|end\_search\_result|>}\\
+        Okay, so there's a recursive formula for \( \tan(n\theta) \):\[\tan(n\theta) = \frac{\tan[(n-1)\theta] + \tan\theta}{1 - \tan[(n-1)\theta]\tan\theta}\]That seems useful, especially for large \( n \), like 2023. But I'm not sure how to apply this recursively up to 2023 without going through each step, which isn't practical.\\Maybe there's a general expression for \( \tan(nx) \) in terms of \( \tan(x) \) as a rational function.\\
+        ...
+        % Let me consider that.\\Suppose \( t = \tan x \), then \( \tan(nx) \) can be expressed as a rational function in \( t \), with numerator containing only odd powers of \( t \) and denominator containing only even powers, similar to what's given in the problem.\\I think there's a general formula for this:\[\tan(nx) = \frac{\sum_{k=0}^{n} a_k t^k}{\sum_{k=0}^{n} b_k t^k}\]
+        % \\
+        % ...
+        % \\Alternatively, maybe I can consider the expression for \( \tan(nx) \) in terms of \( \tan x \) and identify the coefficients.\\Let me consider a smaller case first, say \( n = 3 \), where I know the formula:\[\tan 3x = \frac{3 \tan x - \tan^3 x}{1 - 3 \tan^2 x}\]Comparing this to the given form:\[\tan 3x = \frac{a_1 \tan x + a_3 \tan^3 x}{1 + a_2 \tan^2 x}\]By matching coefficients, we have:\[a_1 = 3, \quad a_3 = -1, \quad a_2 = -3\]Similarly, for \( n = 5 \), the formula is:\[\tan 5x = \frac{5 \tan x - 10 \tan^3 x + \tan^5 x}{1 - 10 \tan^2 x + 5 \tan^4 x}\]Comparing to the general form:\[\tan 5x = \frac{a_1 \tan x + a_3 \tan^3 x + a_5 \tan^5 x}{1 + a_2 \tan^2 x + a_4 \tan^4 x}\]We have:\[a_1 = 5, \quad a_3 = -10, \quad a_5 = 1, \quad a_2 = -10, \quad a_4 = 5\]From these examples, I can see that for odd \( n \), the numerator has odd powers up to \( n \), and the denominator has even powers up to \( n-1 \).\\Moreover, the coefficients seem to follow a pattern related to the binomial coefficients, but with alternating signs.\\Perhaps there's a general formula for \( \tan(nx) \) in terms of \( \tan x \) involving these coefficients.\\Given that, maybe the coefficient \( a_{n} \) for the highest power in the numerator is always 1, based on the examples above.\\In the case of \( n = 3 \), \( a_3 = -1 \), and for \( n = 5 \), \( a_5 = 1 \).\\Wait, that doesn't match. For \( n = 3 \), \( a_3 = -1 \), and for \( n = 5 \), \( a_5 = 1 \). So perhaps there's an alternating sign based on \( n \).
+        \\
+        Looking at \( n = 1 \):\[\tan x = \frac{a_1 \tan x}{1} \implies a_1 = 1\]For \( n = 3 \), \( a_3 = -1 \)\\For \( n = 5 \), \( a_5 = 1 \)\\So it seems that \( a_n = (-1)^{(n-1)/2} \) for odd \( n \).\\Wait, let's check:\\For \( n = 1 \), \( (-1)^{(1-1)/2} = (-1)^0 = 1 \), which matches \( a_1 = 1 \)\\For \( n = 3 \), \( (-1)^{(3-1)/2} = (-1)^1 = -1 \), which matches \( a_3 = -1 \)\\For \( n = 5 \), \( (-1)^{(5-1)/2} = (-1)^2 = 1 \), which matches \( a_5 = 1 \)\\So, generalizing, for odd \( n \), \( a_n = (-1)^{(n-1)/2} \)\\Now, 2023 is odd, so \( a_{2023} = (-1)^{(2023-1)/2} = (-1)^{1011} = -1 \)\\Therefore, \( a_{2023} = -1 \)\\I think that's the answer.\\**Final Answer**\[ \boxed{-1} \]\vspace{-0.35cm}\\
+    \bottomrule
+    \end{tabular}
+    \label{tab:case_math}
+\end{table*}
+
+
+
+\begin{table*}[!t]
+    \centering
+    \caption{An example from Search-o1 on HotpotQA dataset, with special symbols used in the search queries and search results highlighted in \green{green box} and \blue{blue box}, respectively.}
+    \fontsize{9pt}{11pt}\selectfont
+    \begin{tabular}{p{0.98\linewidth}}
+    \midrule
+        \rowcolor{gray!20}\textbf{Example \#3 from HotpotQA Dataset} \\
+    \midrule
+        \textbf{Question:} \\
+        Were Goo Goo Dolls and Echosmith formed in the same city?\\
+        \textbf{Labeled Answer:} \\
+        no \\
+    \midrule
+        \rowcolor{gray!20}
+        \textbf{Model Output by Search-o1}\\
+    \midrule
+        Alright, I've got this question: \"Were Goo Goo Dolls and Echosmith formed in the same city?\" Hmm, I don't know much about these bands, so I'll need to look that up.\\First, I should find out where each band was formed. Maybe start with Goo Goo Dolls. I think they're an older band, but I'm not sure. Let me search for their formation place.\\\green{<|begin\_search\_query|>}where was Goo Goo Dolls formed?\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}The Goo Goo Dolls were formed in Buffalo, New York, in 1986. They initially performed under the name Sex Maggots but changed to Goo Goo Dolls in 1986 for a gig, choosing the name from an ad in True Detective magazine. \blue{<|end\_search\_result|>}\\Okay, so Goo Goo Dolls were formed in Buffalo, New York. Now, I need to find out where Echosmith was formed.\\\green{<|begin\_search\_query|>}where was Echosmith formed?\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Echosmith was formed in Chino, California, in February 2009.\blue{<|end\_search\_result|>}\\Chino, California, huh? That sounds different from Buffalo, New York. But maybe I should double-check to make sure I have the right information.\\Let me look up Echosmith again to confirm their formation city.\\\green{<|begin\_search\_query|>}Echosmith formation location\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Echosmith was formed in Toluca Lake, Los Angeles, California, in February 2009. The initial confusion about the formation location being Chino, California, or Buffalo, New York, is resolved by multiple recent sources confirming their formation in Los Angeles. Chino might be their hometown, but the band was established in Toluca Lake, Los Angeles.\blue{<|end\_search\_result|>}\\Wait, now it says Toluca Lake, Los Angeles, California. Earlier, I had Chino, California. Maybe there's some confusion here.\\I should check more sources to make sure.\\\green{<|begin\_search\_query|>}Echosmith origin city\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Echosmith was born in Chino, California, but formed the band in Toluca Lake, Los Angeles, California, in February 2009. Chino is their hometown, while Toluca Lake is where they officially formed as a band.\blue{<|end\_search\_result|>}\\So, it seems like Echosmith originates from Chino, California, but was formed in Toluca Lake, Los Angeles, California.\\Now, comparing that to Goo Goo Dolls, who were formed in Buffalo, New York.\\Clearly, Buffalo, New York, is different from Toluca Lake, Los Angeles, California.\\But just to be thorough, maybe there's a connection I'm missing.\\Let me see if Echosmith has any ties to Buffalo, New York.\\\green{<|begin\_search\_query|>}Echosmith Buffalo, New York\green{<|end\_search\_query|>}\\\blue{<|begin\_search\_result|>}Echosmith has performed in Buffalo, New York, in the past, as evidenced by a setlist from a concert at Waiting Room on November 1, 2013. However, there are no current tour dates listed for Buffalo in the searched web pages.\blue{<|end\_search\_result|>}\\So, they've played in Buffalo, but that doesn't mean they were formed there.\\Let me see if there's any other connection between the two bands.\\\green{<|begin\_search\_query|>}Goo Goo Dolls and Echosmith connection\green{<|end\_search\_query|>}\blue{<|begin\_search\_result|>}The maximum search limit is exceeded. You are not allowed to search.\blue{<|end\_search\_result|>}\\Hmm, it seems I've reached my search limit. Based on the information I have so far, Goo Goo Dolls were formed in Buffalo, New York, and Echosmith was formed in Toluca Lake, Los Angeles, California. These are different cities, so the answer should be no, they were not formed in the same city.\\Therefore, I can confidently say that Goo Goo Dolls and Echosmith were not formed in the same city.\\**Final Answer**\[ \boxed{\text{no}} \]\vspace{-0.35cm}\\
+    \bottomrule
+    \end{tabular}
+    \label{tab:case_qa}
+\end{table*}
+
+

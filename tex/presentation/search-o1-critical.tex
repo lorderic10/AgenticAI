@@ -1,0 +1,236 @@
+% =============================================================================
+%  Example: a 30-minute seminar talk that engages critically with a paper
+%  Paper: X. Li et al., "Search-o1: Agentic Search-Enhanced Large Reasoning
+%         Models", EMNLP 2025, pp. 5420-5438.
+%
+%  This is an EXAMPLE DECK, not a submission. Replace author, date, e-mail.
+%  Build:  pdflatex search-o1-critical.tex   (run twice for the outline)
+%
+%  Rehearsal plan, 30:00 including the closing remarks.
+%  Current PDF pages. Outline pages 2, 8, 16, and 22 are transitions.
+%
+%    Page   Elapsed time    Duration   Speaking cue
+%       1   00:00-01:00       1:00    Paper reference and central question
+%       3   01:00-02:15       1:15    Missing knowledge and invalid inference
+%       4   02:15-03:30       1:15    Agentic RAG loop
+%       5   03:30-04:45       1:15    Reasoning output and search markers
+%       6   04:45-06:15       1:30    Agentic RAG trace
+%       7   06:15-07:30       1:15    Turn-limit failure
+%       9   07:30-09:00       1:30    Search-o1 loop and refiner
+%      10   09:00-10:15       1:15    Main prompt
+%      11   10:15-11:30       1:15    Refiner prompt and output
+%      12   11:30-13:00       1:30    Search-o1 trace
+%      13   13:00-14:15       1:15    Shared backbone and settings
+%      14   14:15-15:15       1:00    Task groups and metrics
+%      15   15:15-16:15       1:00    Human references and GPQA protocol
+%      17   16:15-17:45       1:30    Word counts, Pass@1, and task-level contrasts
+%      18   17:45-19:00       1:15    Task and backbone variation
+%      19   19:00-20:00       1:00    Printed versus recomputed gains
+%      20   20:00-21:00       1:00    Retrieval depth on GPQA Diamond
+%      21   21:00-22:00       1:00    Human comparison by specialty
+%      23   22:00-23:00       1:00    Intermediate errors in the paper traces
+%      24   23:00-24:00       1:00    Construct and internal validity
+%      25   24:00-25:00       1:00    External and conclusion validity
+%      26   25:00-26:00       1:00    Compute and comparison design
+%      27   26:00-27:00       1:00    Token use and inference cost in our tests
+%      28   27:00-28:00       1:00    Final assessment
+%      29   28:00-29:00       1:00    Sources for the three kinds of evidence
+%      30   29:00-30:00       1:00    Closing remarks and discussion handoff
+%
+%  Discussion starts after 30:00. Allow for outline transitions in the
+%  following speaking slot and use the elapsed times as rehearsal checkpoints.
+%
+%  Speaker notes (\note{...}) carry speaking cues; they are
+%  invisible in presentation mode. The deck deliberately shows how to separate
+%  the paper's claims, the reported evidence, and the speaker's own judgement.
+% =============================================================================
+
+\documentclass[aspectratio=1610,xcolor=dvipsnames,t]{beamer}
+
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{fancybox}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{pifont}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{standalone}
+
+\usepackage{beamerthemesplit}
+\usetheme[compress]{Heidelberg}
+\definecolor{unirot}{rgb}{0.5976525,0,0}
+\usecolortheme[named=unirot]{structure}
+
+% --- a few semantic colours used throughout -------------------------------
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{666666}
+\definecolor{good}{HTML}{2E6B4F}
+\definecolor{warn}{HTML}{9A6200}
+\definecolor{questiongreen}{HTML}{00450c}
+\definecolor{instructionred}{HTML}{981823}
+
+% Shared math notation for the reasoning and retrieval slides.
+\newcommand{\questionVar}{\textcolor{questiongreen}{q}}
+\newcommand{\queryVar}[2][]{\textcolor{good}{q_{\mathrm{search}#1}^{#2}}}
+\newcommand{\documentsVar}[1][]{\textcolor{blue}{\mathcal{D}#1}}
+\newcommand{\instructionVar}[1][]{\textcolor{instructionred}{I#1}}
+\newcommand{\reasoningVar}{\textcolor{black}{\mathcal{R}}}
+\newcommand{\answerVar}{\textcolor{black}{a}}
+\newcommand{\searchFunction}{\textcolor{instructionred}{\texttt{Search}}}
+\newcommand{\refinedInfoVar}[1]{\textcolor{blue}{r_{\mathrm{final}}^{#1}}}
+
+\newenvironment{promptblock}[2]{%
+  \setbeamercolor{block title}{fg=#1,bg=#1!14}%
+  \setbeamercolor{block body}{fg=ink,bg=#1!6}%
+  \begin{block}{#2}\footnotesize
+}{\end{block}}
+
+\newcommand{\src}[1]{{\tiny\color{muted}#1}}
+
+\newcommand{\takeaway}[1]{%
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth,sep=1.1ex,rounded=true]{block body}
+    \small\textbf{Takeaway.} #1
+  \end{beamercolorbox}}
+\newcommand{\pp}{\,\textcolor{muted}{\scriptsize pp}}
+\newcommand{\yes}{\textcolor{good}{\ding{51}}}
+\newcommand{\no}{\textcolor{unirot}{\ding{55}}}
+\newcommand{\search}{\textbf{Search-o1}}
+
+\input{00_common/01_retrieval_graph.tex}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+
+\title[Search-o1 under review]{Search-o1: Better Answers, or Better Reasoning?}
+\subtitle{Seminar ``Agentic AI for Problem Solving'', Winter 2026/27}
+\author[Eric Peter]{Eric Peter}
+\date{November 26, 2026}
+\institute[Uni HD]{Heidelberg University\\
+Institute of Computer Science\\[0.35em]
+\small X. Li et al., \emph{Search-o1}, EMNLP 2025,
+\href{https://openalex.org/W4416036988}{746 citations}\\[0.15em]
+On-demand web search and evidence refinement for reasoning models\\[0.15em]
+\color{unirot}{eric.peter@stud.uni-heidelberg.de}}
+
+% Recurring outline at the start of every section except the first.
+\AtBeginSection[]{
+  \ifnum\value{section}>1
+  \input{00_common/00_section_outline.tex}
+  \fi
+}
+
+\begin{document}
+
+% =============================================================================
+\input{01_introduction/01_title.tex}
+
+\input{01_introduction/02_outline.tex}
+
+% -----------------------------------------------------------------------------
+% \input{01_introduction/03_overview.tex}
+
+% =============================================================================
+\section{Problem}
+
+\input{02_problem_and_claim/04_two_ways_a_long_chain_fails.tex}
+
+% -----------------------------------------------------------------------------
+% \input{02_problem_and_claim/05_rag_basics.tex}
+
+% -----------------------------------------------------------------------------
+\input{02_problem_and_claim/06_agentic_rag.tex}
+
+% -----------------------------------------------------------------------------
+\input{02_problem_and_claim/07_reasoning_and_search.tex}
+
+\input{02_problem_and_claim/07_reasoning_and_search_2.tex}
+
+% -----------------------------------------------------------------------------
+\input{02_problem_and_claim/08_why_agentic_rag_can_fail.tex}
+
+% =============================================================================
+\section{Method}
+
+\input{03_method/07_search_o1_loop.tex}
+
+% -----------------------------------------------------------------------------
+
+% -----------------------------------------------------------------------------
+\input{03_method/10_main_reasoner_prompt.tex}
+
+% -----------------------------------------------------------------------------
+\input{03_method/11_refiner_prompt.tex}
+
+\input{03_method/08_one_search_step.tex}
+% -----------------------------------------------------------------------------
+\input{03_method/09_models_and_runtime.tex}
+% -----------------------------------------------------------------------------
+\input{03_method/12_benchmark_design.tex}
+
+% -----------------------------------------------------------------------------
+\input{03_method/13_human_experts.tex}
+
+% =============================================================================
+\section{Results}
+
+\input{04_evidence/12_motivating_evidence.tex}
+
+% -----------------------------------------------------------------------------
+\input{04_evidence/14_results_across_tasks.tex}
+
+% -----------------------------------------------------------------------------
+\input{04_evidence/15_arithmetic_check.tex}
+
+% -----------------------------------------------------------------------------
+\input{04_evidence/16_retrieval_depth.tex}
+
+% -----------------------------------------------------------------------------
+\input{04_evidence/17_comparison_with_human_experts.tex}
+
+% =============================================================================
+\section{Assessment}
+
+\input{05_assessment/17_refiner_is_not_a_verifier.tex}
+
+% -----------------------------------------------------------------------------
+\input{05_assessment/18_validity_audit.tex}
+
+% -----------------------------------------------------------------------------
+\input{05_assessment/18b_validity_scope.tex}
+
+% -----------------------------------------------------------------------------
+\input{05_assessment/19_compute_budget.tex}
+
+% -----------------------------------------------------------------------------
+\input{05_assessment/20_inference_cost.tex}
+
+% -----------------------------------------------------------------------------
+% \input{05_assessment/21_seminar_context.tex}
+
+% -----------------------------------------------------------------------------
+\input{05_assessment/22_verdict.tex}
+
+% -----------------------------------------------------------------------------
+% \input{05_assessment/23_proposed_experiments.tex}
+
+% -----------------------------------------------------------------------------
+% \input{06_discussion_and_close/24_discussion_questions.tex}
+
+% -----------------------------------------------------------------------------
+\input{06_discussion_and_close/25_references.tex}
+
+% -----------------------------------------------------------------------------
+\input{06_discussion_and_close/26_questions.tex}
+
+\end{document}

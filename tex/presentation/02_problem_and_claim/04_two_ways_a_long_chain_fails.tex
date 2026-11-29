@@ -1,0 +1,36 @@
+\begin{frame}{Two ways a long chain fails}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\centering Missing knowledge}
+        \[
+          \texttt{fact}_1 \cdot \texttt{fact}_2 \cdot {\color{red} \texttt{fact}_3} \rightarrow \text{wrong conclusion} 
+        \]
+        \small The model guesses a fact it was never trained on. The guess
+        propagates through later steps.
+      \end{block}
+      \begin{beamercolorbox}[wd=\textwidth,sep=1.1ex,rounded=true,]{block body}
+        \small\underline{\textbf{Solution.}} Using knowledge retrieval patterns. 
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\centering Broken inference}
+        \[
+          \texttt{fact}_1 \cdot \texttt{fact}_2 \cdot \texttt{fact}_3\ {\color{red} \rightarrow\ } \text{wrong conclusion} 
+        \]
+        \small Facts can be present, but the model's derivation steps can be inconsistent.
+      \end{block}
+      \begin{beamercolorbox}[wd=\textwidth,sep=1.1ex,rounded=true,]{block body}
+        \small\textbf{Solution.} Computation or algorithmic verification.
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+  \vspace*{.3cm}
+  \begin{block}{\centering Diagnose the failure mode before choosing the tool}
+    \search\ addresses the \underline{\textbf{first}} failure mode \textrightarrow\ trying to \underline{fill the knowledge gaps}
+  \end{block}
+  
+
+  \note{Draw the distinction sharply. Search supplies propositions;
+  it does not check derivations. The flat code result is the paper's own
+  evidence that a search tool is not a general reasoning fix.}
+\end{frame}

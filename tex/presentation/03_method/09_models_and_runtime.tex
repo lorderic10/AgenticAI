@@ -1,0 +1,50 @@
+\begin{frame}{Experimental setup}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.0}
+  \setlength{\aboverulesep}{0.35ex}
+  \setlength{\belowrulesep}{0.4ex}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Setting & \multicolumn{2}{l@{}}{\textbf{Value}}\\
+    \midrule
+    \multirow{2}{*}{Tested models}
+      & Main backbone & QwQ-32B-Preview\\
+      & Additional LRMs & Sky-T1-32B-Preview, DeepSeek-R1-Distill-Qwen-32B\\
+    Backbone use & \multicolumn{2}{l@{}}{QwQ for Direct, Standard RAG, RAG Agent, and Search-o1 (main + refiner)}\\
+    \addlinespace[2pt]
+    Temperature & \multicolumn{2}{l@{}}{0.7}\\
+    Top-$p$ sampling & \multicolumn{2}{l@{}}{0.8}\\
+    Top-$k$ sampling & \multicolumn{2}{l@{}}{20}\\
+    Repetition penalty & \multicolumn{2}{l@{}}{1.05}\\
+    Reported token cap & \multicolumn{2}{l@{}}{32{,}768 generated tokens}\\
+    Web search & \multicolumn{2}{l@{}}{Bing Web Search API (US English), top 10 results per query}\\
+    Page retrieval & \multicolumn{2}{l@{}}{Jina Reader fetches page text}\\
+    \midrule
+    \multirow{3}{*}{Released runner}
+      & Inference & vLLM batches main and refiner calls\\
+      & QwQ token cap & 20{,}480 per call, 32{,}768 for AMC, AIME, and LiveCodeBench\\
+      & Search-o1 defaults & 10 searches, 15 turns, with task-specific overrides\\
+    \midrule
+    \multirow{5}{*}{Benchmarks}
+      & Science & GPQA Diamond and Extended (physics, chemistry, biology)\\
+      & Mathematics & MATH500, AMC 2023, AIME 2024\\
+      & Programming & LiveCodeBench\\
+      & Single-hop QA & Natural Questions, TriviaQA\\
+      & Multi-hop QA & HotpotQA, 2WikiMultiHopQA, MuSiQue, Bamboogle\\
+    \bottomrule
+  \end{tabularx}
+
+  \smallskip
+  \src{Search-o1 \S4.1--4.4, Appendices B.2, C, and E. Released \texttt{run\_search\_o1.py}.}
+
+  \note{QwQ is the open-weight, o1-style long-reasoning model in the main
+  comparison. The additional backbone check runs Direct Reasoning, RAG Agent,
+  and Search-o1 on four reasoning benchmarks. General instruction models such
+  as Qwen2.5 and Llama 3.3 also serve as baselines; the paper takes closed-model
+  scores from official releases. The authors report eight NVIDIA A800-80GB GPUs.
+  Sampling top-k limits eligible next tokens. The retrieval-depth experiment
+  uses k values of 1, 2, 3, 5, and 10 on GPQA. In the released runner, non-QwQ
+  models use 8,192 generated tokens per call. Single-hop QA uses five searches.
+  Appendix E also defines a fallback for retrieval methods: use Direct
+  Reasoning's answer if the run returns no final answer.}
+\end{frame}

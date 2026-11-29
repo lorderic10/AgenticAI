@@ -1,0 +1,78 @@
+% Shared layout: 0 = retrieve once, 1 = agentic RAG, 2 = Search-o1.
+\newcommand{\retrievalgraph}[1]{%
+  \begin{tikzpicture}[
+      x=1cm, y=1cm, font=\scriptsize,
+      flow box/.style={draw=muted!65, fill=black!2, rounded corners=2pt,
+        align=center, inner sep=5pt, minimum height=0.8cm},
+      flow main/.style={flow box, draw=unirot, fill=unirot!5,
+        text width=3.0cm, minimum height=0.95cm},
+      % flow main/.style={flow box, draw=unirot, fill=unirot!5,
+      %   text width=3.0cm, minimum height=0.95cm},
+      flow query/.style={flow box, draw=good, fill=good!10,
+        text width=3.0cm},
+      flow maincontext/.style={flow box, draw=blue, fill=blue!10,
+        text width=3.0cm},
+      flow arrow/.style={-{Latex[length=2mm]}, draw=ink!75, thick},
+      flow return/.style={flow arrow, draw=unirot, very thick},
+      flow label/.style={font=\scriptsize, text=muted, align=center},
+      flow refine/.style={flow box, draw=blue, fill=blue!10, line width=1pt,
+        text width=2.9cm, minimum height=1.05cm}]
+    \path[use as bounding box] (-0.15,-0.1) rectangle (12.75,5.0);
+
+    \node[flow box, text width=1.4cm] (question) at (0.8,4.35)
+      {\textbf{Question}};
+    \node[flow main] (main) at (6.0,4.35)
+      {\textbf{Main reasoner}\\
+       \ifnum#1=0 question + evidence\else continue the derivation\fi};
+    \node[flow box, text width=1.4cm] (answer) at (11.6,4.35)
+      {\textbf{Answer}};
+    \draw[flow arrow] (question) -- (main);
+    \draw[flow arrow] (main) -- (answer);
+
+    \node[flow query, text width=2.4cm] (query) at (2.0,2.55)
+      {\textbf{Search query}\\
+       \ifnum#1=0 original question\else the missing fact\fi};
+    \node[flow box, text width=2.4cm] (retrieve) at (2.0,0.55)
+      {\textbf{Search / fetch}\\ external knowledge};
+    \node[flow box, text width=2.4cm] (docs) at (6.0,0.55)
+      {\textbf{Retrieved text}\\ snippets / page excerpts};
+
+    \ifnum#1=2
+      \node[flow refine] (evidence) at (10.2,2.55)
+        {\textbf{Refiner agent}\\ Reason-in-Documents\\
+         {\tiny select $\cdot$ condense $\cdot$ align}};
+    \else
+      \node[flow maincontext, text width=2.9cm] (evidence) at (10.2,2.55)
+        {\textbf{Main-context input}\\ unrefined evidence};
+    \fi
+
+    \ifnum#1=0
+      \draw[flow arrow] (question.south)
+        |- ([yshift=0.35cm]query.north) -- (query.north);
+    \else
+      \draw[flow arrow] (main.south west) -- (query.north east);
+      \node[flow label, anchor=east] at (3.55,3.6) {need a fact};
+    \fi
+    \draw[flow arrow] (query) -- node[flow label, right=3pt]
+      {\ifnum#1=0 retrieve once\else controller executes\fi} (retrieve);
+    \draw[flow arrow] (retrieve) -- (docs);
+    \draw[flow arrow] (docs.east) -| (evidence.south);
+
+    \ifnum#1=2
+      \draw[flow arrow, dashed, draw=blue] (main.south) -- (6.0,2.55)
+        -- node[flow label, above=3pt, text=good] {prior steps\\ + query}
+        (evidence.west);
+      \draw[flow return, draw=blue] (evidence.north) -- (main.south east);
+      \node[flow label, text=good, anchor=west] at (10.35,3.5)
+        {short, contextual\\\texttt{Final Information}};
+    \else
+      \draw[flow return] (evidence.north) -- (main.south east);
+      \node[flow label, text=unirot, anchor=west] at (10.35,3.5)
+        {main reasoner\\reads + integrates};
+    \fi
+    \ifnum#1>0
+      \node[flow label, anchor=north] at (6.0,-0.12)
+        {continue reasoning $\longrightarrow$ search again if needed};
+    \fi
+  \end{tikzpicture}%
+}

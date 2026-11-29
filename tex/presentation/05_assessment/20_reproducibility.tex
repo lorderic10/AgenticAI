@@ -1,0 +1,48 @@
+\begin{frame}{Reconstructing the original run}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Prompt parity}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item Selected history
+          \item Unused question argument
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Effective settings}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item Task-specific overrides
+          \item Separate backoff flag
+          \item Unreported fallback counts
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Historical web}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item Retired Bing API
+          \item Jina dependency
+          \item Caches $\neq$ frozen corpus
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \src{Static code audit of the public repository (commit c76a700).}
+
+  \note{1:00, until 27:00. Give one implementation example. The refiner
+  uses selected prior steps. The released runner keeps the first step, the
+  last four, and steps containing search markers (run\_search\_o1.py,
+  lines 565--583). The prompt builder takes the selected steps, current
+  query, and pages (lines 286--325).
+
+  QA settings can override CLI flags (lines 196--205). The evaluator has a
+  separate switch for falling back to the Direct answer. A replacement for
+  the retired Bing API changes the documents available to the model. Exact
+  replication therefore requires the effective configuration and the
+  retrieval state for the original run.}
+\end{frame}

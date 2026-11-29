@@ -1,0 +1,29 @@
+\begin{frame}{RAG: retrieve knowledge, then generate}
+  \small
+  \textbf{Retrieval-Augmented Generation:} add external evidence to the
+  model's input.
+
+  \begin{center}
+    \retrievalgraph{0}
+  \end{center}
+
+  \small
+  \textbf{Retrieve} relevant text $\longrightarrow$
+  \textbf{augment} the context $\longrightarrow$
+  \textbf{generate} an answer.
+
+  \medskip
+  \src{One-pass RAG, as used by the paper's Std-RAG baseline:
+    original question, top-10 web results, one generation (\S4.2--4.3; App.~D).}
+
+  \note{Connect this to the previous slide: external evidence can supply a
+  missing fact without changing the model's weights. Read the graph from the
+  question, through retrieval, back into the main reasoner. The original
+  question and retrieved excerpts form its input; generation starts with
+  that evidence already available. This is the one-pass pattern used by
+  Std-RAG in this paper, not a definition that excludes more elaborate RAG
+  systems. The baseline searches Bing with the original question, fetches
+  pages, and inserts selected excerpts. The main reasoner must decide which
+  retrieved statements matter. A fact needed only later in a long derivation
+  may not have been covered by this initial search.}
+\end{frame}

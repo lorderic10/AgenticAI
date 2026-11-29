@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "math500": {
+      "name": "MATH500",
+      "category": "math",
+      "task_type": "math",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "math500/test.json",
+          "count": 500,
+          "sha256": "f47bb2a30a10f297ef8c1246101428993d9a565f5044ca1630fba59ab3536d4a",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500",
+        "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+        "file_url": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500/resolve/6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be/test.jsonl",
+        "original_split": "test",
+        "original_file_sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+        "selection": "all rows of test.jsonl, original order",
+        "license": null,
+        "input_sha256": {
+          "test.json": "f07f9e457f08c147b7089cb299f7f0aa2ef4db1bc73a8096e0198f63ff234dc6"
+        }
+      },
+      "notes": []
+    },
+    "amc2023": {
+      "name": "AMC2023",
+      "category": "math",
+      "task_type": "math",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "amc2023/test.json",
+          "count": 40,
+          "sha256": "4eec15c2be4dc07646096073e3427e8058ff0b9c1a1a1ecc8a62ba8f799d816d",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/project-numina/aimo-validation-amc",
+        "revision": "69d78a4a2c840e82d69af6bc742bda09005f6316",
+        "file_url": "https://huggingface.co/datasets/project-numina/aimo-validation-amc/resolve/69d78a4a2c840e82d69af6bc742bda09005f6316/data/train-00000-of-00001.parquet",
+        "original_split": "train",
+        "original_file_sha256": "4de056fd006062cee46e3900727dd5d00094b8592ed0bfd6b5dfae2267f72dd7",
+        "selection": "'2023' in row['url']",
+        "license": "apache-2.0",
+        "input_sha256": {
+          "test.json": "d32b361ef744d755818e04a058bc659e563e64a0f613837fac7d4ff503a525d2"
+        }
+      },
+      "notes": []
+    },
+    "aime2024": {
+      "name": "AIME2024",
+      "category": "math",
+      "task_type": "math",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "aime2024/test.json",
+          "count": 30,
+          "sha256": "b470c49f34a22d7585200e31c1cbb96ee49a707dd73c4f5939ff884e10f63574",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/project-numina/aimo-validation-aime",
+        "revision": "13f9e12f613e720c2a2b2f345dd04b998a29494d",
+        "file_url": "https://huggingface.co/datasets/project-numina/aimo-validation-aime/resolve/13f9e12f613e720c2a2b2f345dd04b998a29494d/data/train-00000-of-00001.parquet",
+        "original_split": "train",
+        "original_file_sha256": "025484a99fea498e7d0c3b0ee42afcbec0176405c19c5dbf557b9f6ca6445675",
+        "selection": "'2024_AIME' in row['url'] (null URLs excluded)",
+        "license": "apache-2.0",
+        "input_sha256": {
+          "test.json": "28ec35b25c43001bb2966db73c5d287841795a84ffcf9623dd4793f2c49adb07"
+        }
+      },
+      "notes": []
+    },
+    "gpqa": {
+      "name": "GPQA",
+      "category": "science",
+      "task_type": "multiple_choice",
+      "default_split": "diamond",
+      "splits": {
+        "diamond": {
+          "file": "gpqa/diamond.json",
+          "count": 198,
+          "sha256": "698e6c615b9e4baa319936f80819093cf2a9fc037e9f14d8f47a2b53225f40be",
+          "with_documents": 0,
+          "document_count": 0
+        },
+        "extended": {
+          "file": "gpqa/extended.json",
+          "count": 546,
+          "sha256": "56c090abdb22d754972c5411127516265a6b40b79d923ce65ebe66fec3efba22",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://github.com/idavidrein/gpqa",
+        "dataset_url": "https://huggingface.co/datasets/Idavidrein/gpqa",
+        "revision": "56686c06f5e19865c153de0fdb11be3890014df7",
+        "file_url": "https://raw.githubusercontent.com/idavidrein/gpqa/56686c06f5e19865c153de0fdb11be3890014df7/dataset.zip",
+        "archive_sha256": "461ae7329f15a3e35f8184d2dac24b990f34fdf12f366ca4062d8e6638cd08dc",
+        "license": "CC-BY-4.0",
+        "attribution": "Irving David Rein et al., GPQA",
+        "selection": "Full diamond and extended splits; overlapping questions share source.id.",
+        "answer_order": "Original CSV answers shuffled with Random(0), reset per split; existing correct letters checked.",
+        "input_sha256": {
+          "diamond.json": "e93ad004ab460df667d593b95b622a8e573774da585963b33a92492752dbe1fd",
+          "extended.json": "fadea0b58f0c51a98deea6a67e1f8aaf7a42a6d23cbda2901b7c607507b44658",
+          "gpqa_diamond.csv": "41d1213cd7a4998605a26c2798500652572007161b3a92817ba46b35befcd305",
+          "gpqa_extended.csv": "0926ee24949d02ed6748eb75a2611546c34479e30ddc42efd01d6f1681aaa48a"
+        },
+        "choice_text": "Choices use original CSV strings, preserving embedded Unicode separators."
+      },
+      "notes": []
+    },
+    "nq": {
+      "name": "Natural Questions",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "nq/test.json",
+          "count": 500,
+          "sha256": "208d1b447090f2c30067958901f1610f6f78cc0f2afcaae488a03d612ae59335",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://ai.google.com/research/NaturalQuestions/",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/nq/test.jsonl",
+        "original_split": "test",
+        "selection": "First 500 records, source order retained.",
+        "raw_count": 3610,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "843bebb083064abb6eb23751f2c8c187e5c448c23900b42ca92f91502a9b7488",
+          "test.json": "e84665c921c784c15ef7adfa86580673c09e13ff8651045ea72c68760ec39469"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection."
+      ]
+    },
+    "triviaqa": {
+      "name": "TriviaQA",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "triviaqa/test.json",
+          "count": 500,
+          "sha256": "87487b8a786053bdc3abbb9ce035d00764f2ef208ccd7426ed1583ee98fae005",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://nlp.cs.washington.edu/triviaqa/",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/triviaqa/test.jsonl",
+        "original_split": "test",
+        "selection": "First 500 records, source order retained.",
+        "raw_count": 11313,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "8f0891dece17a6a6472c87bf0e8c555c80673853d8dc7780be4d47158ec85290",
+          "test.json": "1abb6d8f162675bc6596dc51139e6cc7c4f4da6f5931398fa42ba1be43b4f3fa"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection."
+      ]
+    },
+    "hotpotqa": {
+      "name": "HotpotQA",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "dev",
+      "splits": {
+        "dev": {
+          "file": "hotpotqa/dev.json",
+          "count": 500,
+          "sha256": "8514e155d22cc70975ba2db0b83ae08f19f9218ec1151f9a402b8529d2227fb9",
+          "with_documents": 499,
+          "document_count": 4957
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://hotpotqa.github.io/",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/hotpotqa/dev.jsonl",
+        "original_split": "dev",
+        "selection": "First 500 records, source order retained.",
+        "raw_count": 7405,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "434ec155867019396312f3d466ce3406c71fe8a2917f49f63bb646ec5ad2ff52",
+          "dev.json": "1dd928f2202e92577205b4435e1b5889750076b9272b1e70f2f5a865063b11cc"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection."
+      ]
+    },
+    "2wiki": {
+      "name": "2WikiMultihopQA",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "dev",
+      "splits": {
+        "dev": {
+          "file": "2wiki/dev.json",
+          "count": 500,
+          "sha256": "ea1b040825085575062b01890e4e9ad7f76b12c6f2951f4a5b64e58b0a1125a3",
+          "with_documents": 500,
+          "document_count": 5000
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://github.com/Alab-NII/2wikimultihop",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/2wikimultihopqa/dev.jsonl",
+        "original_split": "dev",
+        "selection": "First 500 records, source order retained.",
+        "raw_count": 12576,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "b4d74d73d1cb3c0632c665a85e1e5060e3411968b807721618cfd2464fc905e3",
+          "dev.json": "9d3b7c8e4796c24a2948ff5fe9d1f9e65cd1a92e3791f17c0dcf9d11470fda9f"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection."
+      ]
+    },
+    "musique": {
+      "name": "MuSiQue",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "dev",
+      "splits": {
+        "dev": {
+          "file": "musique/dev.json",
+          "count": 500,
+          "sha256": "153d438cd38e66ef08c11ac2597ae9dce8d86fd17cbf45726e4d587788583f26",
+          "with_documents": 500,
+          "document_count": 1000
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://github.com/StonyBrookNLP/musique",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/musique/dev.jsonl",
+        "original_split": "dev",
+        "selection": "First 500 records, source order retained.",
+        "raw_count": 2417,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "d1cc08bcc91b060ba67c1e12881789e1315fb9f85d46f03a3413dd5e0f2ed02c",
+          "dev.json": "66cb0fe5b0bb23640d20dbbb2cdf954dd8bd4ba70ba80a041e22491fac987322"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection.",
+        "Only gold support paragraphs are available; no distractor pool. First 500 records are all two-hop questions."
+      ]
+    },
+    "bamboogle": {
+      "name": "Bamboogle",
+      "category": "open_domain_qa",
+      "task_type": "short_answer",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "bamboogle/test.json",
+          "count": 125,
+          "sha256": "83f58a161fb9459da4340b942a65d410a8c5da1f21105a5943d6d97a7c6e48da",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets",
+        "original_url": "https://github.com/ofirpress/self-ask",
+        "revision": "bcafb8dd07d453be3cbeeeb3f78be1841bddf92c",
+        "file_url": "https://huggingface.co/datasets/RUC-NLPIR/FlashRAG_datasets/resolve/bcafb8dd07d453be3cbeeeb3f78be1841bddf92c/bamboogle/test.jsonl",
+        "original_split": "test",
+        "selection": "First 125 records, source order retained.",
+        "raw_count": 125,
+        "license": "cc-by-sa-4.0; original dataset pages are linked separately",
+        "input_sha256": {
+          "raw.jsonl": "c9703dae6bb1ceb9e2df77be45da28cb12aa040d2f471507890a461296968f3f",
+          "test.json": "0a310f82e69b9bbeebf49f529dd50dbea7783c23e2d0c7d5c77ba3b2b20a7f81"
+        }
+      },
+      "notes": [
+        "Historical paper row identities are not established; this is a pinned source selection."
+      ]
+    },
+    "livecodebench": {
+      "name": "LiveCodeBench",
+      "category": "programming",
+      "task_type": "code_generation",
+      "default_split": "test",
+      "splits": {
+        "test": {
+          "file": "livecodebench/test.json",
+          "count": 112,
+          "sha256": "69ee1a037c5874f06d282e46c16b7136b1ba2752dba6a77e3446c86d032ece5e",
+          "with_documents": 0,
+          "document_count": 0
+        }
+      },
+      "source": {
+        "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite",
+        "revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+        "selection": {
+          "date_parser": "%Y-%m-%dT%H:%M:%S",
+          "start_inclusive": "2024-08-01T00:00:00",
+          "end_inclusive": "2024-11-30T00:00:00",
+          "end_caveat": "Notebook uses midnight on November 30, not the end of that day.",
+          "deduplicate_by": "exact question_content string; first occurrence in shard order wins",
+          "ids": "sequential after date filter and deduplication, as in notebook; upstream IDs retained additionally"
+        },
+        "date_min": "2024-08-03T00:00:00",
+        "date_max": "2024-10-05T19:30:00",
+        "license": "Dataset card: cc (unspecified); dataset loader header: MIT. See original sources.",
+        "input_sha256": {
+          "test.json": "853385231bd994375874120b2ed04cf1424e0a631d5a146b4081c178350bcd33"
+        },
+        "shards": [
+          {
+            "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite/resolve/0fe84c3912ea0c4d4a78037083943e8f0c4dd505/test3.jsonl",
+            "sha256": "28ed26cc83363ce3f1fe2d5fad9f8393077beb1907b167a31bd3b32f80801b79"
+          },
+          {
+            "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite/resolve/0fe84c3912ea0c4d4a78037083943e8f0c4dd505/test4.jsonl",
+            "sha256": "d711138ddaebfcf5f8ec6a4283ee677298c0f5c5d374a235af92aaf0584510da"
+          }
+        ]
+      },
+      "notes": [
+        "112 tasks dated 2024-08-03 through 2024-10-05; the paper describes August–November.",
+        "Public tests only; no reference programs or private tests are included."
+      ]
+    }
+  }
+}

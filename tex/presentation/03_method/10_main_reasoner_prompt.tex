@@ -1,0 +1,56 @@
+\begin{frame}{What goes into the main reasoner's prompt?}
+  \small
+  {\centering
+    \(\text{\bfseries Main reasoner's context}
+      := (\instructionVar,\questionVar,\documentsVar)\)\par}
+  \smallskip
+
+  \begin{promptblock}{instructionred}{\(\instructionVar\)\enspace Search and task instructions}
+    \textbf{Role}\quad
+    \textquotedblleft You are a reasoning assistant with the ability to perform web searches\textquotedblright{} [\ldots]\\[0.2em]
+    \textbf{Query format}\quad
+    \textcolor{good}{\texttt{<|begin\_search\_query|>}}
+    \(\queryVar{(i)}\)
+    \textcolor{good}{\texttt{<|end\_search\_query|>}}\\[0.2em]
+    \textbf{Demonstration}\quad Search request \(\to\) result \(\to\) continued reasoning\\[0.2em]
+    \textbf{Constraints}\quad Search limit, result markers, and task-specific answer format\\[0.2em]
+    \textbf{CoT cue for general models}\quad
+    \textquotedblleft You should think step by step to solve it.\textquotedblright
+  \end{promptblock}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{promptblock}{questiongreen}{\(\questionVar\)\enspace Task question}
+        Which 2016 film stars Xavier Samuel and the actress who played
+        Vasilisa Dragomir in \emph{Vampire Academy}?
+      \end{promptblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{promptblock}{blue}{\(\documentsVar\)\enspace External evidence}
+        \textbf{Standard RAG}\enspace Top 10 documents for \(\questionVar\)
+        in the initial prompt.\par\smallskip
+        \textbf{Search-o1}\enspace Refined evidence from web pages for
+        \(\queryVar{(i)}\), appended during reasoning.
+      \end{promptblock}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \src{Search-o1 \S3.1 and \S3.5, Appendices A.1--A.5 and D.
+    Example from HotpotQA \texttt{dev\_469}, shortened.}
+
+  \note{1:15, until 10:15. The tuple shows the inputs to the overall
+  reasoning process. Search-o1 starts with the search and task instructions
+  and the question in one user message. The instructions give the role,
+  markers, search budget, and a demonstration. The task instruction sets
+  the answer format. The authors add the explicit chain-of-thought cue for
+  general instruction models such as Qwen2.5-Instruct. QwQ starts with its
+  task-specific instructions.
+
+  Use the same question as on the preceding trace slides. The question
+  defines the overall goal. Subsequent search queries target individual
+  facts. External documents ground both Standard RAG and Search-o1.
+  Standard RAG preloads the top ten for the original question. Search-o1
+  retrieves pages when the model issues a query and appends the refiner's
+  selected information to the current reasoning context.}
+\end{frame}

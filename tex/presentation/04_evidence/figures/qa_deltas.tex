@@ -1,0 +1,39 @@
+\begin{tikzpicture}[x=1.25cm,y=0.48cm,font=\sffamily\small]
+  % Table 4: Search-o1 minus max(Standard RAG, RAG Agent), QwQ only.
+  % Absolute EM differences (percentage points); all six QA datasets.
+  \foreach \x in {-2,-1,1,2,3} {
+    \draw[black!12] (\x,0.45) -- (\x,6.55);
+  }
+  \draw[black!55,line width=0.6pt] (0,0.45) -- (0,6.55);
+  \draw[black!20,densely dashed] (-3.0,4.55) -- (3.65,4.55);
+
+  \foreach \label/\value/\row in {
+    NQ/0.4/6,
+    HotpotQA/2.2/4,
+    MuSiQue/3.0/2,
+    Bamboogle/0.8/1} {
+    \fill[good!80] (0,\row-0.22) rectangle (\value,\row+0.22);
+    \node[anchor=west,text=good] at (\value+0.08,\row)
+      {\pgfmathprintnumber[fixed,precision=1,zerofill,showpos]{\value}};
+  }
+  \foreach \value/\row in {-2.2/5,-0.4/3} {
+    \fill[unirot!75] (\value,\row-0.22) rectangle (0,\row+0.22);
+    \node[anchor=east,text=unirot] at (\value-0.08,\row)
+      {\pgfmathprintnumber[fixed,precision=1,zerofill]{\value}};
+  }
+  \foreach \label/\row in {
+    NQ/6,TriviaQA/5,HotpotQA/4,2Wiki/3,MuSiQue/2,Bamboogle/1} {
+    \node[anchor=east,text=ink] at (-3.05,\row) {\label};
+  }
+  \node[rotate=90,text=muted,font=\sffamily\scriptsize]
+    at (-4.85,5.5) {Single-hop};
+  \node[rotate=90,text=muted,font=\sffamily\scriptsize]
+    at (-4.85,2.5) {Multi-hop};
+
+  \foreach \x in {-2,-1,0,1,2,3} {
+    \node[anchor=north,font=\sffamily\scriptsize,text=muted]
+      at (\x,0.3) {\x};
+  }
+  \node[anchor=north,font=\sffamily\small]
+    at (0.5,-0.45) {$\Delta$ EM (percentage points)};
+\end{tikzpicture}

@@ -1,0 +1,41 @@
+\begin{frame}{What I would test --- a proposal}
+  \begin{center}
+    \textcolor{unirot}{\textbf{Not executed. No results yet.}}
+  \end{center}
+
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Condition & Evidence entering the main context\\
+    \midrule
+    A1: raw documents & all fixed documents, unchanged\\
+    A2: truncation & same window, no model analysis\\
+    A3: summary & separate call, no prior reasoning\\
+    A4: Reason-in-Documents & separate call + query + prior steps\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  \begin{minipage}{0.9\textwidth}
+    \raggedright
+    \small
+    \textbf{Fixed:} same questions, same search trajectory, same documents,
+    same \emph{total} token budget.
+
+    \medskip
+    \textbf{Metrics:} answer accuracy; citation faithfulness; contradiction
+    handling; tokens, search calls, latency.
+
+    \medskip
+    \textbf{Hypotheses:} RiD helps with distractors; it may hurt when the
+    needed fact is buried or sources conflict. If the gain vanishes at equal
+    budget, it was compute.
+  \end{minipage}
+
+%   \takeaway{The point is falsifiability, not another score.}
+  \note{This is constructive criticism. Say clearly that no runs
+  exist yet; the slide is a design, not a result. The four conditions isolate
+  the evidence interface; the equal total budget is what the original paper
+  lacks.}
+\end{frame}

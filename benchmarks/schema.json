@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Benchmark question array, schema version 1",
+  "description": "A UTF-8 JSON array of normalized benchmark questions. Catalog metadata is stored separately in catalog.json.",
+  "type": "array",
+  "items": {"$ref": "#/$defs/question"},
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "id", "dataset", "split", "category", "task_type",
+        "subject", "difficulty", "question", "choices", "gold_answers",
+        "reference_solution", "documents", "supporting_facts", "test_cases",
+        "metadata", "source"
+      ],
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Question identifier within dataset and split, for example dev_0, test_0 or diamond_0."
+        },
+        "dataset": {"type": "string", "minLength": 1},
+        "split": {"type": "string", "minLength": 1},
+        "category": {
+          "enum": ["science", "math", "programming", "open_domain_qa"]
+        },
+        "task_type": {
+          "enum": ["short_answer", "multiple_choice", "math", "code_generation"]
+        },
+        "subject": {"type": ["string", "null"]},
+        "difficulty": {"type": ["string", "null"]},
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Question stem, excluding separately represented multiple-choice options."
+        },
+        "choices": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Z]$"},
+          "additionalProperties": {"type": "string"},
+          "description": "Displayed option labels mapped to their full text; empty for non-choice tasks."
+        },
+        "gold_answers": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Accepted answer strings; multiple-choice labels for choice tasks; empty for code generation."
+        },
+        "reference_solution": {
+          "type": ["string", "null"],
+          "description": "Source-provided explanation or solution, if available. This is evaluation material, not model input."
+        },
+        "documents": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/document"}
+        },
+        "supporting_facts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/supporting_fact"}
+        },
+        "test_cases": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/test_case"}
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Dataset-specific fields; values are not automatically included in prompts.",
+          "properties": {
+            "platform": {"type": ["string", "null"]},
+            "fn_name": {"type": ["string", "null"]},
+            "test_type": {"enum": ["stdin", "functional"]},
+            "retrieval_pool": {
+              "enum": ["none", "provided_context", "gold_support_only"]
+            },
+            "subdomain": {"type": ["string", "null"]}
+          }
+        },
+        "source": {"$ref": "#/$defs/source"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"task_type": {"const": "multiple_choice"}}},
+          "then": {
+            "properties": {
+              "choices": {
+                "required": ["A", "B", "C", "D"],
+                "minProperties": 4,
+                "maxProperties": 4
+              },
+              "gold_answers": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {"enum": ["A", "B", "C", "D"]}
+              }
+            }
+          },
+          "else": {"properties": {"choices": {"maxProperties": 0}}}
+        },
+        {
+          "if": {"properties": {"task_type": {"const": "code_generation"}}},
+          "then": {
+            "properties": {
+              "gold_answers": {"maxItems": 0},
+              "test_cases": {"minItems": 1}
+            }
+          },
+          "else": {"properties": {"gold_answers": {"minItems": 1}}}
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "text", "sentences", "url"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "title": {"type": "string"},
+        "text": {"type": "string"},
+        "sentences": {"type": "array", "items": {"type": "string"}},
+        "url": {"type": ["string", "null"]}
+      }
+    },
+    "supporting_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "sentence_id"],
+      "properties": {
+        "title": {"type": "string"},
+        "sentence_id": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "test_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output", "type"],
+      "properties": {
+        "input": {"type": "string"},
+        "output": {"type": "string"},
+        "type": {"enum": ["stdin", "functional"]}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "row", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original source identifier, distinct from the normalized question id."
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based row in the selected source split, not necessarily the full upstream dataset."
+        },
+        "url": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

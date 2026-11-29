@@ -1,0 +1,40 @@
+\begin{frame}{Retrieval depth on GPQA Diamond}
+  \centering
+  \small
+  \(k\) retrieved documents per search query \quad\(\cdot\)\quad
+  Pass@1 by subject and overall
+
+  \medskip
+  \includegraphics[width=\linewidth]{../../important_papers/tex-source/arXiv-2501.05366v1/figures/gpqa_topk_doc.pdf}
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Overall}\par\smallskip
+      \footnotesize
+      \(k=1\) above Direct and Standard RAG (\(k=10\))\\
+      Highest shown score at \(k=10\)
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{By subject}\par\smallskip
+      \footnotesize
+      Physics peak at \(k=5\)\\
+      Biology at \(k=1\) below both baselines
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \raggedright
+  \src{Search-o1 Fig.~3 and \S4.4.}
+
+  \note{1:00, until 21:00. Start with the rightmost panel. One document
+  per search already puts Search-o1 above both baselines on the aggregate.
+  Increasing k raises the overall score from the first to the last setting.
+  Point to the peak at five documents in physics and the low score at one in
+  biology. The panels use different vertical scales.
+
+  Each query can retrieve up to k documents. One question can trigger several
+  queries and refinement calls. This figure measures answer performance under
+  different retrieval depths. The total number of documents, token use, and
+  runtime per question are separate quantities.}
+\end{frame}

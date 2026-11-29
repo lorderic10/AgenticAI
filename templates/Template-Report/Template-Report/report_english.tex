@@ -1,0 +1,382 @@
+% This template is provided for all the participants of seminars
+% offered by the database systems research group
+% Adjusted for seminar "Information Networks"
+%%%%%%%%%%%%%%%%%%%%%
+% Author information:
+%%%%%%%
+% Date: April 24, 2010
+% minor modifications: October 17, 2011
+% minor modifications: April 3, 2016 (Gertz)
+% minor modifications: April 8, 2017 (Gertz)
+% minor modifications: December 4, 2018 (Gertz)
+% minor modifications: April 5, 2020 (Gertz)
+% minor modifications: April 1, 2021 (Gertz)
+% minor modifications: February 18, 2022 (Gertz)
+% minor modifications: April 5, 2024 (Gertz)
+% minor modifications: March 29, 2025 (Gertz); now on Overleaf
+% translation to English, April 2026 (Gertz)
+%%%%%%% 
+
+\documentclass[
+     11pt,         % font size
+     a4paper,      % paper format
+     oneside,
+     ]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% PACKAGES:
+
+% Use English:
+\usepackage[ngerman, USenglish]{babel}
+% Input encoding
+\usepackage[utf8]{inputenc}
+% Font encoding
+\usepackage[T1]{fontenc}
+% Including URLs:
+\usepackage{url}
+% hyperrefs in the documents
+\usepackage[bookmarks=true,colorlinks,pdfpagelabels,pdfstartview = FitH,bookmarksopen = true,bookmarksnumbered = true,linkcolor = black,plainpages = false,hypertexnames = false,citecolor = black,urlcolor=black]{hyperref} 
+%\usepackage{hyperref}
+% Include Graphic-files:
+\usepackage{graphicx}
+% Include PDF links
+%\usepackage[pdftex, bookmarks=true]{hyperref}
+% For typesetting
+\usepackage{setspace}
+% For bibliography style
+\usepackage[numbers]{natbib}
+% for Latex symbols
+\usepackage{doc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Title, Author, Seminar, Semester, Instructor %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\mytitle}{Template for a Seminar Report}
+\newcommand{\myauthor}{Hubert Kah}
+\newcommand{\myseminar}{Agentic AI for Problem Solving}
+\newcommand{\mysemester}{Winter Semester 2026/27}
+\newcommand{\mydozent}{Prof.~Dr.~Michael Gertz}
+\newcommand{\mydozentTwo}{Jonas Gann}
+\newcommand{\mydozentThree}{Marina Walther}
+\newcommand{\myMatrikelnummer}{1234567}
+\newcommand{\myStudiengang}{Bachelor (100\%) Computer Science}
+\newcommand{\mySemester}{7}
+\newcommand{\myEmail}{hkah@stud.uni-heidelberg.de}
+
+% OTHER SETTINGS:
+\setlength{\parindent}{0in}
+
+% Pagestyle:
+\pagestyle{myheadings}
+\markright{\myauthor: \mytitle}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% <TITLE> %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagenumbering{roman}
+\begin{titlepage}
+\begin{tabular}[l]{l}
+% Seminar details
+Heidelberg University\\
+Institute of Computer Science\\
+\mysemester\\
+Seminar: \myseminar\\
+Instructors: \mydozent\\
+\phantom{Instructors: }\mydozentTwo\\
+\phantom{Instructors: }\mydozentThree\\
+%\phantom{Instructors: }\mydozentFour
+%  \phantom{Instructors: }\mydozentFive
+\end{tabular}
+
+\vspace{4cm}
+\begin{center}
+\textbf{\large Seminar Report} % Introductory Seminar Paper, Term Paper, Interdisciplinary Project
+\vspace{0.5\baselineskip}
+
+% Title is printed here (see above)
+{\huge
+\mytitle
+}
+\end{center}
+
+\vfill 
+% Personal details
+\begin{tabular}[l]{ll}
+Name:             & \myauthor\\
+Student ID:       & \myMatrikelnummer\\
+Program of Study:        & \myStudiengang\ (\mySemester.\ Semester)\\
+E-Mail:           & \myEmail\\
+Submission Date:  & \today \\
+\end{tabular}
+
+\end{titlepage}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% </TITLE> %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Line spacing
+\onehalfspacing
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% <Table of Contents> %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Table of contents
+\tableofcontents
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% </Table of Contents> %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%% <Main Body of the Paper> %%%%%%%%%%%%%%%%%%%%%%
+\pagenumbering{arabic}
+
+\section{Introduction}\label{sec:introduction}
+This document serves as a \textbf{template for writing your seminar report} for all participants of the seminar "\myseminar{}''. It describes the formal requirements that your paper must meet.
+
+The introduction typically contains a lead-in to the topic and an explanation of the problem(s) being addressed. It is important that the introduction makes clear what can be expected in the subsequent sections. Your introduction should also already indicate what results  have been achieved over the course of the paper. In this template, for example, it is explained how you can use tables and figures, and -- most importantly -- how to cite correctly. The intended outcome of this template is that, by the end of the seminar, papers are submitted that fulfill all typical requirements of a scientific work.
+
+However, this template is a \emph{starter template}, meaning it is neither complete nor error-free (at least that is what we assume). Any errors in your papers may not be justified by:
+\begin{quotation}
+But the template on the course page was also like that.
+\end{quotation}
+
+All participants are, of course, free to use or adapt this template. You are welcome to make changes in order to improve it. Should you notice any errors, we would be grateful if you did not keep them to yourself but instead sent them to us by e-mail. Thank you very much!
+
+At the end of the introduction you should describe how the rest of the paper is structured:
+
+The paper is structured as follows: Section~\ref{sec:template} provides some information about the template. Section~\ref{sec:sections} then contains remarks on how the individual sections of a seminar paper should be structured, before Section~\ref{sec:tabsandfigs} explains a few details about tables and figures. Finally, Section~\ref{sec:literature} details how to cite correctly literature and sources. Unlike your paper, this template does not contain a summary, which is,
+of course, not ideal.
+
+\section{General Information about the Template}\label{sec:template}
+This template assumes that you have already used \LaTeX{}. In particular, it does not explain how to compile a document, etc. If you have never used \LaTeX{} before, you should search for a ``\LaTeX{} Tutorial'' using a search engine of your choice, or borrow a \LaTeX{} book from the library and work through it a little.
+
+The template consists of four files, one of which is located in a subdirectory.
+\begin{itemize}
+\item \texttt{report\_englisch.tex} (\LaTeX\ source file)
+\item \texttt{report\_englisch.pdf} (PDF of the compiled \LaTeX\ source file)
+\item \texttt{report\_englisch.bib} (\BibTeX\ source file)
+\item \texttt{stop\_sign.png} (an image)
+\end{itemize}
+
+The role and content of these files is covered in the following sections.
+
+%%%%%%%%%%%%%%%%%%%%%
+\subsection{A Note on Language}
+W assume that you will write the paper in English. You are of course also welcome to write your paper in German. However, if you are writing in German, please use the \texttt{plainnat-d.bst} style file,  instead of the standard \texttt{plainnat.bst} style file. In English, for example, you should not use German quotation marks, as \glqq{}here\grqq{}, but rather English ones like ``here''. How to do this can be seen in the file \texttt{report\_english.tex}. 
+
+% In general, German seminar papers should look like German academic texts, and English seminar papers like English academic texts.
+
+\subsection{Personalizing the Template}
+
+In the \LaTeX{} source file you can first modify the personal details. These are located relatively near the top of the source file and include the following lines:
+
+\begin{verbatim}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Title, Author, Seminar, Semester, Instructor %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\mytitle}{Template for a Seminar Paper}
+\newcommand{\myauthor}{Hubert Kah}
+\newcommand{\myseminar}{ Neurosymbolic Computing}
+\newcommand{\mysemester}{Summer Semester 2026}
+\newcommand{\mydozent}{Prof.~Dr.~Michael Gertz}
+\newcommand{\mydozentTwo}{Jonas Gann}
+\newcommand{\mydozentThree}{Marina Walther}
+\newcommand{\myMatrikelnummer}{1234567}
+\newcommand{\myStudiengang}{Bachelor (100\%) Computer Science}
+\newcommand{\mySemester}{7}
+\newcommand{\myEmail}{hkah@informatik.uni-heidelberg.de}
+\end{verbatim}
+
+Once you have updated these definitions, the title page and the declaration of originality will change accordingly. One important note: \textbf{The declaration of originality is a text that you must read and understand in full}. Furthermore, the declaration must of course be signed when submitting your seminar report (via email to your advisor as a single PDF file).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sections}\label{sec:sections}
+
+Before describing how the sections and subsections should be structured, 
+Section~\ref{subsec:titlepage} describes what information must appear on the title page. Section~\ref{subsec:antiplag} then describes the declaration of originality, and Section~\ref{subsec:toc} explains how the table of contents is generated.
+
+\subsection{Title Page}\label{subsec:titlepage}
+The title page contains the following information, which is divided into three areas (header, body, and footer). The header area should contain the following information:
+
+\begin{itemize}
+\item Name of the university
+\item Name of the institute
+\item Semester
+\item Name of the seminar
+\item Name of the instructor(s)
+\end{itemize}
+
+The body area of the title page must contain the following:
+\begin{itemize}
+\item Type of paper
+\item Title of the paper
+\end{itemize}
+
+The footer area must contain the necessary personal information of the author.
+These are:
+\begin{itemize}
+\item Author's name
+\item Student ID number
+\item Degree program with semester number
+\item Your e-mail address
+\item Submission date
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%
+\subsection{Declaration of Originality}\label{subsec:antiplag}
+Following the title page, a declaration of originality is required. This contains the text:
+
+\begin{quotation}
+I hereby declare that I, \textbf{[NAME]}, have written the seminar paper entitled \textbf{[TITLE]} in the seminar \textbf{[SEMINAR]} in
+\textbf{[SEMESTER]} under the supervision of \textbf{[INSTRUCTOR]}
+independently and using only the sources and aids cited in the paper. Quotations and the use of external sources, texts, and aids have been clearly indicated in accordance with the rules of good scholarly practice. I am aware that I must not present the work of others as my own, and that any violation of this fundamental rule of academic integrity constitutes an act of deception and fraud, which carries corresponding consequences. These consist of the assessment of the examination with ``insufficient'' (5.0) and potentially further
+disciplinary measures.
+
+Furthermore, I confirm that this paper has not been submitted in the same or a similar form in any other seminar.
+\end{quotation}
+
+In addition, this page is provided with the date and a space for the signature. The declaration of originality appears on its own page. To ensure this is actually the case, the command
+\begin{verbatim*}\newpage\end{verbatim*}
+was used in this template. Furthermore, this page should have no header, which is why the command
+\begin{verbatim*}\thispagestyle{empty}\end{verbatim*}
+was used.
+
+
+\subsection{Table of Contents}\label{subsec:toc}
+The table of contents can be generated with the command
+\begin{verbatim*}\tableofcontents\end{verbatim*}
+This inserts all headings together with the page number of the page on which the corresponding section begins.
+
+\subsection{Section Depth}
+In general, the structure should be limited to three levels: section,
+subsection, and subsubsection (the latter only if really necessary and useful; don't have subsections that only have a few lines). These are numbered according to the scheme ``1; 1.1; 1.2; 1.2.1; 1.2.2'', etc. The following commands are used for this purpose in the template:
+\begin{itemize}
+\item \begin{verbatim*}\section{Section}\end{verbatim*}
+\item \begin{verbatim*}\subsection{Subsection}\end{verbatim*}
+\item \begin{verbatim*}\subsubsection{Sub-subsection}\end{verbatim*}
+\end{itemize}
+
+Note that in the text, you only use the notion ``section'' when you refer to any type of section, not phrases like ``\ldots in Subsubsection 3.2.2, we then \ldots''. Also note that one always uses upper case when referring to a section by number (this also holds for figures, examples, algorithms etc., everything that is numbered).
+
+\section{Tables and Figures}\label{sec:tabsandfigs}
+This section describes how tables and figures can be inserted. It is important that all figures and tables you insert have a caption and are referenced in the text. This is done by assigning each table a
+\begin{verbatim}\caption{I am a caption}\end{verbatim}
+and a
+\begin{verbatim}\label{tab:exampletable}\end{verbatim}
+In the text you can then use the command
+\begin{verbatim}\ref{tab:exampletable}\end{verbatim}
+to access the number of the table or figure. Incidentally, this is also how you access section numbers, as you may have already noticed. For example:
+In Section~\ref{subsec:tables}, Table~\ref{tab:tabelle} is shown.
+
+%%%%%%%%%%
+\subsection{Tables}\label{subsec:tables}
+Some content is very well suited to being presented in a table. Unnecessary information, on the other hand, is shown in Table~\ref{tab:tabelle}, which is referenced in the text. If the reference is not on the same page as the table, the command
+\begin{verbatim}\pageref{tab:tabelle}\end{verbatim}
+can also be used to indicate the page number on which the table is located. 
+
+%For example:
+%On page~\pageref{tab:tabelle}, Table~\ref{tab:tabelle} is shown.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|} \hline
+\textbf{Header 1} & \textbf{Header 2} \\
+\hline
+First row; first column  & first row; second column  \\
+\hline
+Second row; first column & second row; second column \\
+\hline
+\end{tabular}
+\caption{This is what a table looks like.}
+\label{tab:tabelle}
+\end{table}
+
+
+\subsection{Figures}\label{subsec:figs}
+This section serves solely the purpose of showing you how to insert a figure into a \LaTeX\ document. This is illustrated by Figure~\ref{fig:figure}. %ref{fig:figure}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.3\textwidth]{Stop_sign}
+\caption{For figures too, you must cite the source if you did not create the
+image yourself (Source: \url{https://de.wikipedia.org/wiki/Datei:Stop_sign.png}).}
+\label{fig:figure}
+\end{figure}
+
+
+\section{Reference List}\label{sec:literature}
+As you have already learned, your seminar paper must meet academic standards. It is particularly important that you cite and reference correctly and appropriately. By signing the declaration of originality, you confirm that you will do so.
+
+There are various types of academic publications that you can cite: books, scholarly articles from journals, and conference papers that are published after the conference in so-called \emph{proceedings}. Since these are different types of academic publications, they are all treated slightly differently. It is also important to note that there are articles with one, two, or more authors, which also has an effect on how they are cited. Since this document is merely a
+starter template, not all details can be described here.
+
+For your references you should create a separate file. It is often useful to use software for managing your bibliography, e.g., Zotero\footnote{\url{https://www.zotero.org/}} or JabRef\footnote{https://www.jabref.org/} (for an overview, see \href{https://www.slub-dresden.de/fileadmin/groups/slubsite/Service/PDF_Service/Literarturverwaltungsprogramme_im_%C3%9Cberblick.pdf}{\textbf{here}})
+On this occasion we have also introduced footnotes as well as the commands: \begin{verbatim}\url{http://www.address.com}   \href{url}{text}\end{verbatim}
+
+\subsection{Bibliography Style}
+
+In \LaTeX{} it is possible to use different styles to format the bibliography. For this report, we use the package \texttt{natbib}. For details, see \url{https://de.overleaf.com/learn/latex/Bibliography_management_with_natbib} and \url{http://merkel.zoneo.net/Latex/natbib.php}.
+
+% In order to use the customised natbib file, the following steps were taken inthis template:
+% \begin{enumerate}
+% \item \begin{verbatim}\usepackage[numbers]{natbib}\end{verbatim}
+% \item \begin{verbatim}\bibliographystyle{plainnat-d}\end{verbatim} 
+% \item The file containing the references must be loaded:
+%       \begin{verbatim}\bibliography{seminararbeit}\end{verbatim}
+% \end{enumerate}
+
+% If you are writing your seminar paper in English, you should use the standard
+% plainnat file rather than the plainnat-d file.
+
+\subsection{Types of Literature}
+
+This section presents some types of literature. In the reference list you can see how the different types should be cited.
+
+\subsubsection{Book}
+
+In this section, a book is cited. If you are already interested in text mining, you may know this book. When quoting, it must be made clear that the text is a
+quotation. For this purpose, the quotation is placed in quotation marks.
+Quotations must be reproduced verbatim; they may neither be shortened nor altered without indicating this with square brackets. Let us now look at an example in which the difference between text mining and data mining is
+explained. Text mining is similar to data mining, since ``analogous to data mining, text mining seeks to extract useful
+information''~\cite[p.~1]{FeldmanSanger2007}. Especially for books, please always provide the page number where you found the quotation.
+
+Instead of verbatim quotations, it is also possible to paraphrase, e.g.\ as follows: In \cite{FeldmanSanger2007}, \citeauthor{FeldmanSanger2007} argued
+that text mining and data mining share similarities.
+
+\subsubsection{Article}
+
+This section references a system described in a scholarly journal article (article). Imagine we are writing something about ontologies and mention that others have already done so. Something like this:
+
+The ontology described in this paper was built entirely by chance and makes no sense whatsoever. Unlike the ontology YAGO, which was constructed using the resources Wikipedia and WordNet~\cite{SuchanekEtAl2008}.
+
+With such publications you can also reference the authors directly, i.e., \citeauthor{SuchanekEtAl2008} in this case. This is done with
+\begin{verbatim}\citeauthor{SuchanekEtAl2008}\end{verbatim}
+A single author is named directly, two authors are listed as Author1 and Author2, and three or more authors as Author1 et al.
+
+\subsubsection{Inproceedings}
+
+A third example of academic publications are papers that were submitted to, accepted by, presented at, and subsequently published in the proceedings of a conference. Such articles (known as inproceedings) have a slightly different
+presentation in the reference list.
+
+Named entity recognition is an important topic and can be used for many different purposes, e.g., for improving search queries by attempting to identify named entities within them~\cite{GuoEtAl2009}.
+
+\subsection{A Well-Formatted Reference List}
+
+A well-formatted reference list is consistent. This means that not some author names or conference names are abbreviated while others are written out in full. In particular when you find BibTeX files on the internet (e.g., at Google
+Scholar\footnote{\url{http://scholar.google.com}}), you should ensure that everything in the BibTeX files is clean and tidy. Untidy reference lists will of course result in point deductions, and statements such as ``I didn't create
+the references myself, I just downloaded them from Google Scholar; so it's not my fault'' will not lead us to agree with you, but rather make us see that you
+have not read this template carefully, which would frustrate us. After all, we have put effort into this to help you complete your seminar paper\ldots
+
+\subsection{How Not to Do It:}
+
+Now the template ends abruptly -- quite unlike your paper, which will have a well-written summary and perhaps even an outlook.
+
+% References:
+% a) add "References" to table of contents
+%\newpage
+\addcontentsline{toc}{section}{References}
+% b) Style (with abbreviations: use alpha):
+\bibliographystyle{plainnat}
+% c) The File:
+\bibliography{report_english}
+
+\end{document}

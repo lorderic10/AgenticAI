@@ -1,0 +1,42 @@
+\begin{frame}{What the evidence supports}
+  \vspace{0.65cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      {\color{good}\rule{\linewidth}{2.5pt}}\par\medskip
+      {\color{good}\textbf{Supported}}\par\smallskip
+      \small
+      \begin{itemize}
+        \item Refined evidence in the main context
+        \item Task-specific accuracy gains
+        \item GPQA and several multi-hop QA sets
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      {\color{warn}\rule{\linewidth}{2.5pt}}\par\medskip
+      {\color{warn}\textbf{Plausible mechanisms}}\par\smallskip
+      \small
+      \begin{itemize}
+        \item Fewer distractions from long pages
+        \item Evidence aligned with the current step
+        \item Extra inference compute
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      {\color{unirot}\rule{\linewidth}{2.5pt}}\par\medskip
+      {\color{unirot}\textbf{Open questions}}\par\smallskip
+      \small
+      \begin{itemize}
+        \item Refiner effect at equal compute
+        \item Intermediate factual accuracy
+        \item Reliable search decisions
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \note{1:00, until 28:00. State the contribution as an evidence interface:
+  a separate call decides what page information reaches the main chain. The
+  strongest numerical evidence concerns final answers in specific tasks.
+  Relate the mechanism hypotheses to the refiner examples and the compute
+  comparison. End with the measurements needed to assess reasoning quality:
+  evidence faithfulness and the correctness of intermediate steps.}
+\end{frame}

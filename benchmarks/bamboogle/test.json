@@ -1,0 +1,3502 @@
+[
+  {
+    "schema_version": 1,
+    "id": "test_0",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was president of the United States in the year that Citibank was founded?",
+    "choices": {},
+    "gold_answers": [
+      "james madison"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 0
+    },
+    "source": {
+      "id": "test_0",
+      "row": 0,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_1",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What rocket was the first spacecraft that ever approached Uranus launched on?",
+    "choices": {},
+    "gold_answers": [
+      "Titan IIIE"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 1
+    },
+    "source": {
+      "id": "test_1",
+      "row": 1,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_2",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the company that was founded as Sound of Music added to the S&P 500?",
+    "choices": {},
+    "gold_answers": [
+      "1999"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 2
+    },
+    "source": {
+      "id": "test_2",
+      "row": 2,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_3",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the first African American mayor of the most populous city in the United States?",
+    "choices": {},
+    "gold_answers": [
+      "David Dinkins"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 3
+    },
+    "source": {
+      "id": "test_3",
+      "row": 3,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_4",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the last king from Britain's House of Hanover die?",
+    "choices": {},
+    "gold_answers": [
+      "20 June 1837"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 4
+    },
+    "source": {
+      "id": "test_4",
+      "row": 4,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_5",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the president who set the precedent of a two term limit enter office?",
+    "choices": {},
+    "gold_answers": [
+      "April 30, 1789"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 5
+    },
+    "source": {
+      "id": "test_5",
+      "row": 5,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_6",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the president who set the precedent of a two term limit leave office?",
+    "choices": {},
+    "gold_answers": [
+      "March 4, 1797"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 6
+    },
+    "source": {
+      "id": "test_6",
+      "row": 6,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_7",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "How many people died in the second most powerful earthquake ever recorded?",
+    "choices": {},
+    "gold_answers": [
+      "131"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 7
+    },
+    "source": {
+      "id": "test_7",
+      "row": 7,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_8",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Can people who have celiac eat camel meat?",
+    "choices": {},
+    "gold_answers": [
+      "Yes"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 8
+    },
+    "source": {
+      "id": "test_8",
+      "row": 8,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_9",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the final book written by the author of On the Origin of Species?",
+    "choices": {},
+    "gold_answers": [
+      "The Formation of Vegetable Mould Through the Action of Worms"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 9
+    },
+    "source": {
+      "id": "test_9",
+      "row": 9,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_10",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the company that built the first steam locomotive to carry passengers on a public rail line founded?",
+    "choices": {},
+    "gold_answers": [
+      "1823"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 10
+    },
+    "source": {
+      "id": "test_10",
+      "row": 10,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_11",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Which Theranos whistleblower is not related to a senior American government official?",
+    "choices": {},
+    "gold_answers": [
+      "Erika Cheung"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 11
+    },
+    "source": {
+      "id": "test_11",
+      "row": 11,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_12",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the fastest air-breathing manned aircraft mostly made out of?",
+    "choices": {},
+    "gold_answers": [
+      "Titanium"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 12
+    },
+    "source": {
+      "id": "test_12",
+      "row": 12,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_13",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who built the fastest air-breathing manned aircraft?",
+    "choices": {},
+    "gold_answers": [
+      "Lockheed Corporation"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 13
+    },
+    "source": {
+      "id": "test_13",
+      "row": 13,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_14",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the author of The Population Bomb born?",
+    "choices": {},
+    "gold_answers": [
+      "May 29, 1932"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 14
+    },
+    "source": {
+      "id": "test_14",
+      "row": 14,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_15",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the author of Annabel Lee enlist in the army?",
+    "choices": {},
+    "gold_answers": [
+      "1827"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 15
+    },
+    "source": {
+      "id": "test_15",
+      "row": 15,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_16",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the religion of the inventor of the Polio vaccine?",
+    "choices": {},
+    "gold_answers": [
+      "Jewish"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 16
+    },
+    "source": {
+      "id": "test_16",
+      "row": 16,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_17",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the second wife of the founder of CNN?",
+    "choices": {},
+    "gold_answers": [
+      "Jane Shirley Smith"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 17
+    },
+    "source": {
+      "id": "test_17",
+      "row": 17,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_18",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the first prime minister of the Russian Empire come into office?",
+    "choices": {},
+    "gold_answers": [
+      "November 6, 1905"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 18
+    },
+    "source": {
+      "id": "test_18",
+      "row": 18,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_19",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the primary male hormone derived from?",
+    "choices": {},
+    "gold_answers": [
+      "cholesterol"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 19
+    },
+    "source": {
+      "id": "test_19",
+      "row": 19,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_20",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The Filipino statesman who established the government-in-exile during the outbreak of World War II was also the mayor of what city?",
+    "choices": {},
+    "gold_answers": [
+      "Quezon City"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 20
+    },
+    "source": {
+      "id": "test_20",
+      "row": 20,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_21",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Where was the person who shared the Nobel Prize in Physics in 1954 with Max Born born?",
+    "choices": {},
+    "gold_answers": [
+      "Oranienburg, Germany"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 21
+    },
+    "source": {
+      "id": "test_21",
+      "row": 21,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_22",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the person who shared the Nobel Prize in Physics in 1954 with Max Born born?",
+    "choices": {},
+    "gold_answers": [
+      "January 8, 1891"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 22
+    },
+    "source": {
+      "id": "test_22",
+      "row": 22,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_23",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the founding date of the university in which Plotonium was discovered?",
+    "choices": {},
+    "gold_answers": [
+      "March 23, 1868"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 23
+    },
+    "source": {
+      "id": "test_23",
+      "row": 23,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_24",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The material out of which the Great Sphinx of Giza is made of is mainly composed of what mineral?",
+    "choices": {},
+    "gold_answers": [
+      "calcite"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 24
+    },
+    "source": {
+      "id": "test_24",
+      "row": 24,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_25",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The husband of Lady Godiva was Earl of which Anglic kingdom?",
+    "choices": {},
+    "gold_answers": [
+      "Mercia"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 25
+    },
+    "source": {
+      "id": "test_25",
+      "row": 25,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_26",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The machine used to extract honey from honeycombs uses which physical force?",
+    "choices": {},
+    "gold_answers": [
+      "Centrifugal Force"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 26
+    },
+    "source": {
+      "id": "test_26",
+      "row": 26,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_27",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the third letter of the top level domain of the military?",
+    "choices": {},
+    "gold_answers": [
+      "l"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 27
+    },
+    "source": {
+      "id": "test_27",
+      "row": 27,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_28",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the government department where the internet originated at founded?",
+    "choices": {},
+    "gold_answers": [
+      "1947"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 28
+    },
+    "source": {
+      "id": "test_28",
+      "row": 28,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_29",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The main actor of Indiana Jones is a licensed what?",
+    "choices": {},
+    "gold_answers": [
+      "pilot"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 29
+    },
+    "source": {
+      "id": "test_29",
+      "row": 29,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_30",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the person after which the Hubble Space Telescope is named after born?",
+    "choices": {},
+    "gold_answers": [
+      "November 20, 1889"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 30
+    },
+    "source": {
+      "id": "test_30",
+      "row": 30,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_31",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the person who gave the Checkers speech die?",
+    "choices": {},
+    "gold_answers": [
+      "April 22, 1994"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 31
+    },
+    "source": {
+      "id": "test_31",
+      "row": 31,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_32",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the philosopher that formulated the hard problem of consciousness born?",
+    "choices": {},
+    "gold_answers": [
+      "April 20, 1966"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 32
+    },
+    "source": {
+      "id": "test_32",
+      "row": 32,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_33",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the capital of the second largest state in the US by area?",
+    "choices": {},
+    "gold_answers": [
+      "Austin"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 33
+    },
+    "source": {
+      "id": "test_33",
+      "row": 33,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_34",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the maximum airspeed (in km/h) of the third fastest bird?",
+    "choices": {},
+    "gold_answers": [
+      "320 km/h"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 34
+    },
+    "source": {
+      "id": "test_34",
+      "row": 34,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_35",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who founded the city where the founder of geometry lived?",
+    "choices": {},
+    "gold_answers": [
+      "Alexander the Great"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 35
+    },
+    "source": {
+      "id": "test_35",
+      "row": 35,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_36",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the capital of the country where yoga originated?",
+    "choices": {},
+    "gold_answers": [
+      "New Delhi"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 36
+    },
+    "source": {
+      "id": "test_36",
+      "row": 36,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_37",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The fourth largest city in Germany was originally called what?",
+    "choices": {},
+    "gold_answers": [
+      "Colonia Claudia Ara Agrippinensium"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 37
+    },
+    "source": {
+      "id": "test_37",
+      "row": 37,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_38",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did Nirvana's second most selling studio album come out?",
+    "choices": {},
+    "gold_answers": [
+      "September 13, 1993"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 38
+    },
+    "source": {
+      "id": "test_38",
+      "row": 38,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_39",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the job of the father of the founder of psychoanalysis?",
+    "choices": {},
+    "gold_answers": [
+      "wool merchant"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 39
+    },
+    "source": {
+      "id": "test_39",
+      "row": 39,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_40",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "How much protein in four boiled egg yolks?",
+    "choices": {},
+    "gold_answers": [
+      "10.8"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 40
+    },
+    "source": {
+      "id": "test_40",
+      "row": 40,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_41",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the political party of the American president who entered into the Paris agreement?",
+    "choices": {},
+    "gold_answers": [
+      "Democratic Party"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 41
+    },
+    "source": {
+      "id": "test_41",
+      "row": 41,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_42",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The most populous city in Punjab is how large (area wise)?",
+    "choices": {},
+    "gold_answers": [
+      "310 square kilometers"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 42
+    },
+    "source": {
+      "id": "test_42",
+      "row": 42,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_43",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the death toll of the second largest volcanic eruption in the 20th century?",
+    "choices": {},
+    "gold_answers": [
+      "847"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 43
+    },
+    "source": {
+      "id": "test_43",
+      "row": 43,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_44",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the death toll of the most intense Atlantic hurricane?",
+    "choices": {},
+    "gold_answers": [
+      "52"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 44
+    },
+    "source": {
+      "id": "test_44",
+      "row": 44,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_45",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the head of NASA during Apollo 11?",
+    "choices": {},
+    "gold_answers": [
+      "Thomas O. Paine"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 45
+    },
+    "source": {
+      "id": "test_45",
+      "row": 45,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_46",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of George Washington?",
+    "choices": {},
+    "gold_answers": [
+      "Lawrence Washington"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 46
+    },
+    "source": {
+      "id": "test_46",
+      "row": 46,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_47",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the mother of the father of George Washington?",
+    "choices": {},
+    "gold_answers": [
+      "Mildred Warner"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 47
+    },
+    "source": {
+      "id": "test_47",
+      "row": 47,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_48",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of Barack Obama?",
+    "choices": {},
+    "gold_answers": [
+      "Hussein Onyango Obama"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 48
+    },
+    "source": {
+      "id": "test_48",
+      "row": 48,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_49",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the mother of the father of Barack Obama?",
+    "choices": {},
+    "gold_answers": [
+      "Habiba Akumu Nyanjango"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 49
+    },
+    "source": {
+      "id": "test_49",
+      "row": 49,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_50",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was mayor of New York City when Fiorello H. La Guardia was born?",
+    "choices": {},
+    "gold_answers": [
+      "William Russell Grace"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 50
+    },
+    "source": {
+      "id": "test_50",
+      "row": 50,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_51",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was president of the U.S. when superconductivity was discovered?",
+    "choices": {},
+    "gold_answers": [
+      "William Howard Taft"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 51
+    },
+    "source": {
+      "id": "test_51",
+      "row": 51,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_52",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the person Russ Hanneman is based on born?",
+    "choices": {},
+    "gold_answers": [
+      "July 31, 1958"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 52
+    },
+    "source": {
+      "id": "test_52",
+      "row": 52,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_53",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the first location of the world's largest coffeehouse chain opened?",
+    "choices": {},
+    "gold_answers": [
+      "March 30, 1971"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 53
+    },
+    "source": {
+      "id": "test_53",
+      "row": 53,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_54",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who directed the highest grossing film?",
+    "choices": {},
+    "gold_answers": [
+      "James Cameroon"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 54
+    },
+    "source": {
+      "id": "test_54",
+      "row": 54,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_55",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the longest bridge in the world opened?",
+    "choices": {},
+    "gold_answers": [
+      "30 June 2011"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 55
+    },
+    "source": {
+      "id": "test_55",
+      "row": 55,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_56",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Which company was responsible for the largest pharmaceutical settlement?",
+    "choices": {},
+    "gold_answers": [
+      "GlaxoSmithKline"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 56
+    },
+    "source": {
+      "id": "test_56",
+      "row": 56,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_57",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the tallest self-supporting tower completed?",
+    "choices": {},
+    "gold_answers": [
+      "2012"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 57
+    },
+    "source": {
+      "id": "test_57",
+      "row": 57,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_58",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the tallest fixed steel structure completed?",
+    "choices": {},
+    "gold_answers": [
+      "1988"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 58
+    },
+    "source": {
+      "id": "test_58",
+      "row": 58,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_59",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the tallest lattice tower completed?",
+    "choices": {},
+    "gold_answers": [
+      "2012"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 59
+    },
+    "source": {
+      "id": "test_59",
+      "row": 59,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_60",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the current tallest wooden lattice tower completed?",
+    "choices": {},
+    "gold_answers": [
+      "1935"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 60
+    },
+    "source": {
+      "id": "test_60",
+      "row": 60,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_61",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what country is the second tallest statue in the world?",
+    "choices": {},
+    "gold_answers": [
+      "China"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 61
+    },
+    "source": {
+      "id": "test_61",
+      "row": 61,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_62",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the tallest ferris wheel in the world completed?",
+    "choices": {},
+    "gold_answers": [
+      "2021"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 62
+    },
+    "source": {
+      "id": "test_62",
+      "row": 62,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_63",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the tallest lighthouse completed?",
+    "choices": {},
+    "gold_answers": [
+      "1902"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 63
+    },
+    "source": {
+      "id": "test_63",
+      "row": 63,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_64",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what country is the world largest desalination plant?",
+    "choices": {},
+    "gold_answers": [
+      "Saudi Arabia"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 64
+    },
+    "source": {
+      "id": "test_64",
+      "row": 64,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_65",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The most populous national capital city was established in what year?",
+    "choices": {},
+    "gold_answers": [
+      "1045 BC"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 65
+    },
+    "source": {
+      "id": "test_65",
+      "row": 65,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_66",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "The third largest river (by discharge) in the world is in what countries?",
+    "choices": {},
+    "gold_answers": [
+      "India and Bangladesh"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 66
+    },
+    "source": {
+      "id": "test_66",
+      "row": 66,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_67",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the highest elevation (in meters) of the second largest island in the world?",
+    "choices": {},
+    "gold_answers": [
+      "4,884 m"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 67
+    },
+    "source": {
+      "id": "test_67",
+      "row": 67,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_68",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the length of the second deepest river in the world?",
+    "choices": {},
+    "gold_answers": [
+      "6,300 km"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 68
+    },
+    "source": {
+      "id": "test_68",
+      "row": 68,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_69",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what country is the third largest stadium in the world?",
+    "choices": {},
+    "gold_answers": [
+      "United States"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 69
+    },
+    "source": {
+      "id": "test_69",
+      "row": 69,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_70",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the largest aircraft carrier in the world is named after?",
+    "choices": {},
+    "gold_answers": [
+      "Gerald R. Ford"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 70
+    },
+    "source": {
+      "id": "test_70",
+      "row": 70,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_71",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year did the oldest cat ever recorded with the Cat of the Year award?",
+    "choices": {},
+    "gold_answers": [
+      "1999"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 71
+    },
+    "source": {
+      "id": "test_71",
+      "row": 71,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_72",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year was the country that is the third largest exporter of coffee founded?",
+    "choices": {},
+    "gold_answers": [
+      "1810"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 72
+    },
+    "source": {
+      "id": "test_72",
+      "row": 72,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_73",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the commander for the space mission that had the first spacewalk?",
+    "choices": {},
+    "gold_answers": [
+      "Pavel Belyayev"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 73
+    },
+    "source": {
+      "id": "test_73",
+      "row": 73,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_74",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the predecessor of the longest-reigning British monarch?",
+    "choices": {},
+    "gold_answers": [
+      "George VI\n"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 74
+    },
+    "source": {
+      "id": "test_74",
+      "row": 74,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_75",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In 2016, who was the host of the longest running talk show?",
+    "choices": {},
+    "gold_answers": [
+      "Jimmy Fallon"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 75
+    },
+    "source": {
+      "id": "test_75",
+      "row": 75,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_76",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In 2016, who was the host of the longest running American game show?",
+    "choices": {},
+    "gold_answers": [
+      "Drew Carey"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 76
+    },
+    "source": {
+      "id": "test_76",
+      "row": 76,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_77",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who wrote the novel on which the longest running show in Broadway history is based on?",
+    "choices": {},
+    "gold_answers": [
+      "Gaston Leroux"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 77
+    },
+    "source": {
+      "id": "test_77",
+      "row": 77,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_78",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what country was the only cruise line that flies the American flag incorporated in?",
+    "choices": {},
+    "gold_answers": [
+      "Bermuda"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 78
+    },
+    "source": {
+      "id": "test_78",
+      "row": 78,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_79",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "In what year did work begin on the second longest road tunnel in the world?",
+    "choices": {},
+    "gold_answers": [
+      "1992"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 79
+    },
+    "source": {
+      "id": "test_79",
+      "row": 79,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_80",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the official color of the third oldest surviving university?",
+    "choices": {},
+    "gold_answers": [
+      "Cambridge Blue"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 80
+    },
+    "source": {
+      "id": "test_80",
+      "row": 80,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_81",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who succeeded the longest reigning Roman emperor?",
+    "choices": {},
+    "gold_answers": [
+      "Tiberius"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 81
+    },
+    "source": {
+      "id": "test_81",
+      "row": 81,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_82",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who preceded the Roman emperor that declared war on the sea?",
+    "choices": {},
+    "gold_answers": [
+      "Tiberius"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 82
+    },
+    "source": {
+      "id": "test_82",
+      "row": 82,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_83",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who produced the longest running video game franchise?",
+    "choices": {},
+    "gold_answers": [
+      "MECC"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 83
+    },
+    "source": {
+      "id": "test_83",
+      "row": 83,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_84",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the father of psychoanalysis?",
+    "choices": {},
+    "gold_answers": [
+      "Jacob Freud"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 84
+    },
+    "source": {
+      "id": "test_84",
+      "row": 84,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_85",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the father of empiricism?",
+    "choices": {},
+    "gold_answers": [
+      "Sir Nicholas Bacon"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 85
+    },
+    "source": {
+      "id": "test_85",
+      "row": 85,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_86",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of observational astronomy?",
+    "choices": {},
+    "gold_answers": [
+      "Vincenzo Galilei"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 86
+    },
+    "source": {
+      "id": "test_86",
+      "row": 86,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_87",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of modern Hebrew?",
+    "choices": {},
+    "gold_answers": [
+      "Yehuda Leib"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 87
+    },
+    "source": {
+      "id": "test_87",
+      "row": 87,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_88",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of modern experimental psychology?",
+    "choices": {},
+    "gold_answers": [
+      "Maximilian Wundt"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 88
+    },
+    "source": {
+      "id": "test_88",
+      "row": 88,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_89",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the originator of cybernetics?",
+    "choices": {},
+    "gold_answers": [
+      "Leo Wiener"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 89
+    },
+    "source": {
+      "id": "test_89",
+      "row": 89,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_90",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the father of the hydrogen bomb?",
+    "choices": {},
+    "gold_answers": [
+      "Max Teller"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 90
+    },
+    "source": {
+      "id": "test_90",
+      "row": 90,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_91",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the father of computer science?",
+    "choices": {},
+    "gold_answers": [
+      "Julius Mathison Turing"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 91
+    },
+    "source": {
+      "id": "test_91",
+      "row": 91,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_92",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the father of behaviorism?",
+    "choices": {},
+    "gold_answers": [
+      "Pickens Butler Watson"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 92
+    },
+    "source": {
+      "id": "test_92",
+      "row": 92,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_93",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the founder of modern human anatomy?",
+    "choices": {},
+    "gold_answers": [
+      "Anders van Wesel"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 93
+    },
+    "source": {
+      "id": "test_93",
+      "row": 93,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_94",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the father of the last surviving Canadian father of Confederation?",
+    "choices": {},
+    "gold_answers": [
+      "Charles Tupper Sr."
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 94
+    },
+    "source": {
+      "id": "test_94",
+      "row": 94,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_95",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the person who said “Now, I am become Death, the destroyer of worlds.” born?",
+    "choices": {},
+    "gold_answers": [
+      "April 22, 1904"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 95
+    },
+    "source": {
+      "id": "test_95",
+      "row": 95,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_96",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the father of the father of information theory?",
+    "choices": {},
+    "gold_answers": [
+      "Claude Sr."
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 96
+    },
+    "source": {
+      "id": "test_96",
+      "row": 96,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_97",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the person who delivered the \"Quit India\" speech born?",
+    "choices": {},
+    "gold_answers": [
+      "October 2, 1869"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 97
+    },
+    "source": {
+      "id": "test_97",
+      "row": 97,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_98",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the president who warned about the military industrial complex die?",
+    "choices": {},
+    "gold_answers": [
+      "March 28, 1969"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 98
+    },
+    "source": {
+      "id": "test_98",
+      "row": 98,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_99",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the president who said Tear Down This Wall die?",
+    "choices": {},
+    "gold_answers": [
+      "June 5, 2004"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 99
+    },
+    "source": {
+      "id": "test_99",
+      "row": 99,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_100",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the lowest elevation of the longest railway tunnel?",
+    "choices": {},
+    "gold_answers": [
+      "312 m"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 100
+    },
+    "source": {
+      "id": "test_100",
+      "row": 100,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_101",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the person who said \"Cogito, ergo sum.\" die?",
+    "choices": {},
+    "gold_answers": [
+      "February 11, 1650"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 101
+    },
+    "source": {
+      "id": "test_101",
+      "row": 101,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_102",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the person who delivered the Gettysburg Address die?",
+    "choices": {},
+    "gold_answers": [
+      "April 15, 1865"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 102
+    },
+    "source": {
+      "id": "test_102",
+      "row": 102,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_103",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was governor of Florida during Hurricane Irma?",
+    "choices": {},
+    "gold_answers": [
+      "Rick Scott"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 103
+    },
+    "source": {
+      "id": "test_103",
+      "row": 103,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_104",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "For which club did the winner of the 2007 Ballon d'Or play for in 2012?",
+    "choices": {},
+    "gold_answers": [
+      "Real Madrid"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 104
+    },
+    "source": {
+      "id": "test_104",
+      "row": 104,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_105",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the capital city of the country that was the champion of the 2010 World Cup?",
+    "choices": {},
+    "gold_answers": [
+      "Madrid"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 105
+    },
+    "source": {
+      "id": "test_105",
+      "row": 105,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_106",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the anime studio that made Sword Art Online founded?",
+    "choices": {},
+    "gold_answers": [
+      "May 9, 2005"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 106
+    },
+    "source": {
+      "id": "test_106",
+      "row": 106,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_107",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the first king of the longest Chinese dynasty?",
+    "choices": {},
+    "gold_answers": [
+      "King Wu of Zhou"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 107
+    },
+    "source": {
+      "id": "test_107",
+      "row": 107,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_108",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the last emperor of the dynasty that succeeded the Song dynasty?",
+    "choices": {},
+    "gold_answers": [
+      "Toghon Temür"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 108
+    },
+    "source": {
+      "id": "test_108",
+      "row": 108,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_109",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the motto of the oldest California State university?",
+    "choices": {},
+    "gold_answers": [
+      "Powering Silicon Valley"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 109
+    },
+    "source": {
+      "id": "test_109",
+      "row": 109,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_110",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the capital of the state that the College of William & Mary is in?",
+    "choices": {},
+    "gold_answers": [
+      "Richmond"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 110
+    },
+    "source": {
+      "id": "test_110",
+      "row": 110,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_111",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the capital of the state that Washington University in St. Louis is in?",
+    "choices": {},
+    "gold_answers": [
+      "Jefferson City"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 111
+    },
+    "source": {
+      "id": "test_111",
+      "row": 111,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_112",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the capital of the state that Harvard University is in?",
+    "choices": {},
+    "gold_answers": [
+      "Boston"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 112
+    },
+    "source": {
+      "id": "test_112",
+      "row": 112,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_113",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What's the capital of the state that the Space Needle is at?",
+    "choices": {},
+    "gold_answers": [
+      "Olympia"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 113
+    },
+    "source": {
+      "id": "test_113",
+      "row": 113,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_114",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Which team won in women's volleyball in the most recent Summer Olympics that was held in London?",
+    "choices": {},
+    "gold_answers": [
+      "Brazil"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 114
+    },
+    "source": {
+      "id": "test_114",
+      "row": 114,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_115",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the nickname of the easternmost U.S. state?",
+    "choices": {},
+    "gold_answers": [
+      "Pine Tree State"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 115
+    },
+    "source": {
+      "id": "test_115",
+      "row": 115,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_116",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the nickname for the state that is the home to the “Avocado Capital of the World\"?",
+    "choices": {},
+    "gold_answers": [
+      "Golden State"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 116
+    },
+    "source": {
+      "id": "test_116",
+      "row": 116,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_117",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What rocket was used for the mission that landed the first humans on the moon?",
+    "choices": {},
+    "gold_answers": [
+      "Saturn V"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 117
+    },
+    "source": {
+      "id": "test_117",
+      "row": 117,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_118",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When did the war that Neil Armstrong served in end?",
+    "choices": {},
+    "gold_answers": [
+      "July 27, 1953"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 118
+    },
+    "source": {
+      "id": "test_118",
+      "row": 118,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_119",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What is the nickname for the state that Mount Rainier is located in?",
+    "choices": {},
+    "gold_answers": [
+      "Evergreen State"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 119
+    },
+    "source": {
+      "id": "test_119",
+      "row": 119,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_120",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "When was the composer of Carol of the Bells born?",
+    "choices": {},
+    "gold_answers": [
+      "December 13, 1877"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 120
+    },
+    "source": {
+      "id": "test_120",
+      "row": 120,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_121",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who is the father of the scientist at MIT that won the Queen Elizabeth Prize for Engineering in 2013?",
+    "choices": {},
+    "gold_answers": [
+      "Conway Berners-Lee"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 121
+    },
+    "source": {
+      "id": "test_121",
+      "row": 121,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_122",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Who was the mother of the emperor of Japan during World War I?",
+    "choices": {},
+    "gold_answers": [
+      "Yanagiwara Naruko"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 122
+    },
+    "source": {
+      "id": "test_122",
+      "row": 122,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_123",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "Which element has an atomic number that is double that of hydrogen?",
+    "choices": {},
+    "gold_answers": [
+      "Helium"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 123
+    },
+    "source": {
+      "id": "test_123",
+      "row": 123,
+      "url": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "test_124",
+    "dataset": "bamboogle",
+    "split": "test",
+    "category": "open_domain_qa",
+    "task_type": "short_answer",
+    "subject": null,
+    "difficulty": null,
+    "question": "What was the motto of the Olympics that had Fuwa as the mascots?",
+    "choices": {},
+    "gold_answers": [
+      "One World, One Dream"
+    ],
+    "reference_solution": null,
+    "documents": [],
+    "supporting_facts": [],
+    "test_cases": [],
+    "metadata": {
+      "retrieval_pool": "none",
+      "legacy_id": 124
+    },
+    "source": {
+      "id": "test_124",
+      "row": 124,
+      "url": null
+    }
+  }
+]

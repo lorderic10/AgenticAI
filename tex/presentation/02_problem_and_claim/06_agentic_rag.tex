@@ -1,0 +1,30 @@
+\begin{frame}{Agentic RAG: search for the fact needed now}
+  \small
+  The main reasoner writes a targeted query \textbf{during reasoning}.
+
+  \begin{center}
+    \retrievalgraph{1}
+  \end{center}
+
+  \small
+  \textbf{On demand:} retrieve at a missing step.\hfill
+  \textbf{Burden:} read and integrate the evidence.
+
+  \medskip
+  \src{Paper, \S3.2--3.3; simplified RAG Agent loop.
+    Search results first; page fetching when requested. No refiner yet.}
+
+  \note{Connect the missing-knowledge problem to this retrieval loop.
+  The main reasoner creates a query about a fact needed at the
+  current step, rather than searching only for the original question.
+  A controller executes the request and appends the result before generation
+  resumes. Need a fact is the intended role of the request, not a calibrated
+  uncertainty detector. In the RAG Agent baseline, search returns snippets
+  and URLs; the model can request selected pages in a further tool step.
+  The graph groups those retrieval tools together. Their unrefined output
+  enters the main context, where the reasoner must read, select, and connect
+  it to its derivation. Long or irrelevant evidence may distract it; this is
+  the motivation for the refiner introduced later, not proof that
+  distraction always occurs. Next formalize the generated reasoning,
+  answer, and query before returning to the extended graph.}
+\end{frame}

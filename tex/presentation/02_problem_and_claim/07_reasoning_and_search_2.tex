@@ -1,0 +1,52 @@
+\begin{frame}{Agentic RAG: One Example}
+  \small
+  \textbf{Question \(\questionVar\)}\par
+  What 2016 film stars actor Xavier Samuel and an actress who portrayed
+  Vasilisa Dragomir in the film \emph{Vampire Academy}?
+
+  \smallskip
+  \textbf{Model generates \(\reasoningVar\)}\par
+  \textquotedblleft First, I need to figure out who the actress is \ldots{}
+  Let me do the first search.\textquotedblright
+
+  \smallskip
+  {\scriptsize\color{good}\ttfamily
+  <|begin\_search\_query|> Vasilisa Dragomir actress Vampire Academy <|end\_search\_query|>\par}
+
+  \smallskip
+  \setbeamercolor{trace result}{fg=ink,bg=blue!6}
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.8ex,rounded=true]{trace result}
+    {\scriptsize\textcolor{blue}{\texttt{<|begin\_search\_result|>}}}\hfill\(\documentsVar\)\par
+    \textbf{1. Lucy Fry}\enspace
+    \hfill{\scriptsize\textcolor{muted}{Wikipedia snippet}}\par
+    \textquotedblleft Lucy Elizabeth Fry \textcolor{muted}{(born 13 March 1992)}
+    is an Australian actress.\textquotedblright\par
+    \dots
+
+    {\scriptsize Other hits include \emph{Frostbite (Mead novel)} and
+    \emph{Vampire Academy} (book series).}\par
+    {\scriptsize\textcolor{blue}{\texttt{<|end\_search\_result|>}}}
+  \end{beamercolorbox}
+
+  \medskip
+  \textquotedblleft Hmm, the first result mentions Lucy Fry as the actress. \textquotedblright
+
+  \dots
+
+  \smallskip
+  \src{HotpotQA dev\_469, local Agentic RAG run. Excerpt from turns 1--2
+    and the final answer. Search results shown as ranked snippets.}
+
+  \note{This is a shortened trace from the Agentic RAG baseline, using
+  the provided Wikipedia paragraphs as a local pool. The question is \(\questionVar\).
+  The model emits reasoning and a query in the same completion. The API
+  stops at the query end marker and omits it from the raw response. The
+  controller restores the marker, ranks paragraphs with BM25, and appends
+  JSON with titles, URLs and snippets between result markers. The blue box
+  shows the first hit with its full snippet and only the titles of the
+  other two hits. The birth date illustrates incidental retrieved text.
+  The snippet suggests Lucy Fry as a candidate. The model uses her name as
+  a lead for a follow-up query. Later it fetches the Lucy Fry and Mr. Church
+  paragraphs and emits the answer Mr. Church. The ellipsis skips those
+  later turns.}
+\end{frame}

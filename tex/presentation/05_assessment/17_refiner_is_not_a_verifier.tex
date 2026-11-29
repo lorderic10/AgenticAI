@@ -1,0 +1,74 @@
+\begin{frame}[label=reasoning-traces]{Validity: One Example}
+  \begin{center}
+    \begin{tikzpicture}[
+        x=1cm, y=1cm, font=\small,
+        stage/.style={draw=muted!55, fill=black!2, rounded corners=3pt,
+          align=center, inner sep=6pt, minimum height=1.05cm},
+        flow/.style={-{Latex[length=2.2mm]}, thick, draw=ink!65},
+        label/.style={font=\footnotesize, text=muted},
+        question/.style={anchor=west, font=\small\bfseries}]
+      \node[label, anchor=west] at (-0.1,5.45)
+        {\textbf{GPQA chemistry}\quad Table 5};
+      \node[anchor=west, font=\footnotesize] at (-0.1,4.92)
+        {\textit{trans}-cinnamaldehyde
+         $\xrightarrow{\mathrm{MeMgBr}}\text{product 1}
+          \xrightarrow{\mathrm{PCC}}\text{product 2}
+          \xrightarrow[\text{DMSO, heat}]{\text{sulfoxonium ylide}}\text{product 3}$};
+      \node[question] at (-0.1,4.34)
+        {\(\questionVar\)\enspace How many carbon atoms are there in product 3?};
+
+      \node[stage, draw=unirot, fill=unirot!4, text width=3.0cm]
+        (refined) at (1.5,3.41)
+        {Refined product 3\\[0.2em]
+         {\Large\textbf{10 C}}\quad\no};
+      \node[stage, text width=3.0cm] (correction) at (6.0,3.41)
+        {Main chain\\[0.2em] $+1$ C};
+      \node[stage, draw=good, fill=good!5, text width=2.6cm]
+        (chemfinal) at (10.7,3.41)
+        {Final answer\\[0.2em]
+         {\Large\textbf{11 C}}\quad\yes};
+      \draw[flow] (refined) -- (correction);
+      \draw[flow] (correction) -- (chemfinal);
+
+      \node[label, anchor=west] at (-0.1,2.40)
+        {\textbf{HotpotQA --- conflicting origins}\quad Table 7\quad
+         Goo Goo Dolls $\to$ Buffalo};
+      \node[question] at (-0.1,1.94)
+        {\(\questionVar\)\enspace Were Goo Goo Dolls and Echosmith formed in the same city?};
+      \node[stage, draw=warn, fill=warn!4, text width=2.25cm]
+        (chino) at (1.15,0.95) {Echosmith\\\textbf{Chino}};
+      \node[stage, draw=warn, fill=warn!4, text width=2.7cm]
+        (toluca) at (4.65,0.95) {Echosmith\\\textbf{Toluca Lake, LA}};
+      \node[stage, text width=2.4cm] (limit) at (8.45,0.95)
+        {5 searches\\6th request blocked};
+      \node[stage, draw=good, fill=good!5, text width=1.55cm]
+        (bandfinal) at (11.5,0.95) {Final answer\\\textbf{no}\quad\yes};
+      \draw[flow] (chino) -- (toluca);
+      \draw[flow] (toluca) -- (limit);
+      \draw[flow] (limit) -- (bandfinal);
+    \end{tikzpicture}
+  \end{center}
+
+  \smallskip
+  \centering
+  \textbf{Correct answer}\quad$\not\Rightarrow$\quad\textbf{Verified reasoning}
+
+  \medskip
+  \src{Illustrative cases from Appendix F, Tables 5 and 7.}
+
+  \note{1:00, until 23:00. The reaction scheme condenses the question in
+  Table 5. MeMgBr is methylmagnesium bromide and PCC is pyridinium
+  chlorochromate. The third treatment uses product 2, as in the model
+  trace. The question text prints product 3 as its input. The choices are
+  (A) 10, (B) 11, (C) 14, and (D) 12. The refiner supplies a count of ten carbons
+  for product 3. The main chain accounts for another carbon during
+  cyclopropanation and reaches the labelled answer, eleven.
+
+  In Table 7 the retrieved evidence gives two different formation locations
+  for Echosmith. After five searches, a sixth request hits the limit.
+  Both returned California locations differ from Buffalo, so the final
+  answer survives the disagreement without resolving it. The trace
+  establishes that the locations conflict within this run. Use these
+  examples to explain the difference between scoring the answer and
+  scoring the reasoning process.}
+\end{frame}

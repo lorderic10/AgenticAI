@@ -1,0 +1,92 @@
+\begin{frame}{Validity of measurement and attribution}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \small\textbf{Construct validity}\par\smallskip
+      \footnotesize
+      \hyperlink{reasoning-traces}{GPQA chemistry trace \(\cdot\) F23}\par
+      \smallskip
+      \begin{tikzpicture}[
+          node distance=0.38cm,
+          trace/.style={draw=muted!55, fill=black!3, rounded corners=2pt,
+            text width=1.48cm, align=center, inner sep=3pt, font=\scriptsize},
+          arr/.style={-{Latex[length=1.5mm]}, thick, draw=muted}]
+        \node[trace, draw=unirot, fill=unirot!5] (wrong)
+          {Refined claim\\\textbf{10 C}\enspace\no};
+        \node[trace, right=of wrong, draw=good, fill=good!7] (correct)
+          {Final answer\\\textbf{11 C}\enspace\yes};
+        \node[trace, right=of correct] (pass) {Pass@1\\\textbf{Correct}};
+        \draw[arr] (wrong) -- (correct);
+        \draw[arr] (correct) -- (pass);
+      \end{tikzpicture}
+
+      \smallskip
+      \textbf{Pass@1 / EM \(\neq\) trustworthiness}\par
+      \medskip
+      \textbf{Average word counts per output}\par\smallskip
+      {\scriptsize
+      \renewcommand{\arraystretch}{1.03}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+        \toprule
+        Word & Direct & Std RAG & Search-o1\\
+        \midrule
+        \textbf{perhaps} & \textbf{30.4} & \textbf{26.4} & \textbf{15.8}\\
+        alternatively & 27.1 & 21.6 & 11.9\\
+        wait & 7.8 & 9.3 & 8.2\\
+        likely & 2.8 & 3.2 & 2.6\\
+        \bottomrule
+      \end{tabular*}\par}
+      \begin{itemize}
+        \setlength{\itemsep}{0.15em}
+        \item Sensitivity to phrasing and output length
+        \item Word counts \(\neq\) calibrated uncertainty
+        \item Unmeasured quality of search decisions
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small\textbf{Internal validity}\par\smallskip
+      \footnotesize RAG Agent vs.\ Search-o1\par\smallskip
+      \begin{tikzpicture}[
+          x=1cm, y=1cm, font=\scriptsize,
+          factor/.style={draw=muted!55, fill=black!3, rounded corners=2pt,
+            text width=3.55cm, minimum height=0.88cm, align=left, inner sep=4pt},
+          arr/.style={-{Latex[length=1.5mm]}, thick, draw=muted}]
+        \node[factor] (fetch) at (0,0)
+          {\textbf{Page selection}\\Model vs.\ controller};
+        \node[factor] (evidence) at (0,-1.08)
+          {\textbf{Evidence in context}\\Raw pages vs.\ refined facts};
+        \node[factor] (compute) at (0,-2.16)
+          {\textbf{Model computation}\\Additional refiner call};
+        \node[factor, text width=1.45cm, align=center,
+          draw=unirot, fill=unirot!6] (gap) at (3.38,-1.08)
+          {\textbf{Observed}\\\textbf{score gap}};
+        \draw[arr] (fetch.east) -- (gap.north west);
+        \draw[arr] (evidence.east) -- (gap.west);
+        \draw[arr] (compute.east) -- (gap.south west);
+      \end{tikzpicture}
+
+      \medskip
+      \begin{itemize}
+        \setlength{\itemsep}{0.45em}
+        \item \textbf{Refiner effect unisolated}\\
+          Missing comparison with fixed queries, pages, and total budget
+        \item \textbf{Evaluation backoff}\\
+          Missing final answer \(\to\) Direct Reasoning answer
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \smallskip
+  \src{Search-o1 Fig.~1, Table~1, Appendix E (backoff), and Appendix F, Table~5.}
+
+  \note{1:00, until 24:00. Refer back to the chemistry trace. The
+  correct answer earns credit even though the refiner provided an
+  incorrect count. Pass@1 and exact match measure final-answer quality.
+  The word counts depend on phrasing and sequence length. Calibration
+  would require matching uncertainty estimates to observed accuracy.
+
+  In the right panel, the methods differ in several parts of the pipeline.
+  RAG Agent selects page URLs after seeing snippets. The controller in
+  Search-o1 fetches pages and calls the refiner. The performance difference
+  therefore concerns the whole pipeline. The paper's backoff rule also
+  uses the Direct answer if a retrieval run provides no final answer.}
+\end{frame}

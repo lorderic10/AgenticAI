@@ -1,0 +1,78 @@
+\begin{frame}{Agentic RAG: formal view}
+  \small
+  \centering
+  \setlength{\abovedisplayskip}{4pt}
+  \setlength{\belowdisplayskip}{4pt}
+  \setlength{\abovedisplayshortskip}{2pt}
+  \setlength{\belowdisplayshortskip}{3pt}
+  $\displaystyle
+    (\instructionVar,\questionVar,\documentsVar)
+    \;\longrightarrow\;
+    (\underbrace{\reasoningVar}_{\text{reasoning sequence}},
+     \underbrace{\answerVar}_{\text{final answer}})
+  $\par\smallskip
+  \scriptsize
+  $\instructionVar$: task instruction \qquad $\questionVar$: question \qquad
+  $\documentsVar$: retrieved documents
+
+  \[
+    P(\reasoningVar,\answerVar\mid \instructionVar,\questionVar,\documentsVar) =
+    \underbrace{\prod_{t=1}^{T_r}
+      P(\reasoningVar_t\mid
+        \reasoningVar_{<t},\instructionVar,\questionVar,\documentsVar[_{<t}])}
+      _{\text{Reasoning process}}
+    \cdot
+    \underbrace{\prod_{t=1}^{T_a}
+      P(\answerVar_t\mid \answerVar_{<t},\reasoningVar,\instructionVar,\questionVar)}
+      _{\text{Answer generation}}
+  \]
+  $t$: token position \qquad $T_r,T_a$: sequence lengths
+  \qquad $<t$: previously available tokens / documents
+
+  \medskip
+  \raggedright
+  \small\textbf{Generating a query at search step $i$}
+  \begingroup
+  \scriptsize
+  \setlength{\abovedisplayskip}{2pt}
+  \setlength{\belowdisplayskip}{2pt}
+  \setlength{\abovedisplayshortskip}{2pt}
+  \setlength{\belowdisplayshortskip}{2pt}
+  \[
+    P(\queryVar{(i)}\mid \instructionVar,\questionVar,\reasoningVar^{(i-1)}) =
+    \prod_{t=1}^{T_q^{(i)}}
+    P\!\left(\queryVar[,t]{(i)}\mid
+      \queryVar[,<t]{(i)},\instructionVar,\questionVar,\reasoningVar^{(i-1)}\right)
+  \]
+  \endgroup
+  \centering
+  \scriptsize
+  $\reasoningVar^{(i-1)}$: prior reasoning, including earlier queries and results
+  \qquad $T_q^{(i)}$: query length
+
+  \smallskip
+  generating \textrightarrow\ \textcolor{good}{\texttt{<|begin\_search\_query|>}}
+  \quad $\queryVar{(i)}$ \quad
+  \textcolor{good}{\texttt{<|end\_search\_query|>}} \textrightarrow\ \underline{stop}
+
+  %\smallskip
+  appending \textrightarrow\ \textcolor{blue}{\texttt{<|begin\_search\_result|>}}
+  \quad $\left[ \documentsVar[^{(i)}]=\searchFunction(\queryVar{(i)})\right]$ \quad
+  \textcolor{blue}{\texttt{<|end\_search\_result|>}} \textrightarrow\ \underline{continue}
+
+
+  \note{\(\reasoningVar\) denotes the generated reasoning sequence and
+  \(\answerVar\) the final answer. Both are generated token by token. The first
+  product conditions each reasoning token on the preceding tokens and the
+  documents retrieved so far. The second product generates the answer given
+  the completed reasoning sequence. The paper does not add \(\documentsVar\) separately to
+  that second factor. This is a model of the generation process, not a
+  guarantee of logically valid reasoning.
+  In the query equation, \(i\) counts searches, while \(t\) counts tokens within
+  the current query. \(\reasoningVar^{(i-1)}\) denotes the entire context
+  before this search, including previous queries and their results, rather
+  than a single previous reasoning step. The delimiters are generated text:
+  at the end marker the controller pauses generation, extracts the query,
+  and calls \(\searchFunction\). The paper's first equation uses
+  \(\documentsVar[_{<t}]\). The following prose uses \(\documentsVar[_{\le t}]\).}
+\end{frame}

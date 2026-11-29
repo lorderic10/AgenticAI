@@ -1,0 +1,46 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+\begin{tikzpicture}
+  % Match the colors of Direct, Standard RAG, and Search-o1 in Figure 1.
+  \definecolor{plotDirect}{HTML}{5AAEF3}
+  \definecolor{plotStandard}{HTML}{62D9AD}
+  \definecolor{plotAgent}{HTML}{DDA454}
+  \definecolor{plotSearch}{HTML}{5B6E96}
+
+  \begin{axis}[
+    width=8.05cm,
+    height=4.90cm,
+    ybar=0.4pt,
+    bar width=7pt,
+    xmin=0.5, xmax=5.5,
+    ymin=0, ymax=100,
+    xtick={1,2,3,4,5},
+    xticklabels={GPQA-D,MATH500,AMC23,AIME24,LiveCode},
+    ytick={0,25,50,75,100},
+    ylabel={Pass@1 (\%)},
+    axis lines=left,
+    tick align=outside,
+    xtick style={draw=none},
+    ymajorgrids,
+    grid style={black!14},
+    font=\sffamily\scriptsize,
+    area legend,
+    legend columns=4,
+    legend style={draw=none, at={(0.5,-0.19)}, anchor=north},
+  ]
+    \addplot[fill=plotDirect,draw=none] coordinates
+      {(1,58.1) (2,83.2) (3,82.5) (4,53.3) (5,33.0)};
+    \addplot[fill=plotStandard,draw=none] coordinates
+      {(1,58.6) (2,84.8) (3,82.5) (4,50.0) (5,24.1)};
+    \addplot[fill=plotAgent,draw=none] coordinates
+      {(1,61.6) (2,85.0) (3,85.0) (4,56.7) (5,26.8)};
+    \addplot[fill=plotSearch,draw=none] coordinates
+      {(1,63.6) (2,86.4) (3,85.0) (4,56.7) (5,33.0)};
+    \legend{Direct,Std RAG,RAG Agent,Search-o1}
+  \end{axis}
+\end{tikzpicture}
+\end{document}

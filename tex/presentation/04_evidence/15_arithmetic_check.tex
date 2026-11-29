@@ -1,0 +1,35 @@
+\begin{frame}{Arithmetic check of headline gains}
+  \centering
+  \textbf{Search-o1}\quad relative gain (\%)
+
+  \medskip
+  \resizebox{0.96\linewidth}{!}{%
+    \input{04_evidence/figures/headline_gain_check.tex}}
+
+  \medskip
+  {\small Mean Pass@1\quad Search-o1 \textbf{64.94}\quad
+    RAG Agent \textbf{63.02}\quad Direct \textbf{62.02}}\par
+
+  \medskip
+  {\footnotesize
+    $100\,(\overline{s}-\overline{b})/\overline{b}$\quad
+    $\cdot$\quad 5-task means\quad
+    $\cdot$\quad rounded inputs}\par
+
+  \medskip
+  {\color{warn}\textbf{Possible label swap}}\par
+
+  \vfill
+  \src{Search-o1 \S4.4 and Table 1. Aggregation unspecified.}
+
+  \note{1:00, until 20:00. Read the two printed percentages in the same
+  order as the paper: 4.7 against RAG Agent, 3.1 against Direct. Form the
+  unweighted means of GPQA Overall, MATH500, AMC2023, AIME2024, and LiveCode
+  Overall. Divide each difference in means by its baseline mean. That gives
+  3.05 percent against RAG Agent and 4.71 percent against Direct. The
+  corresponding absolute differences are 1.92 and 2.92 percentage points.
+  The printed percentages are close to the recomputed values in the opposite
+  order. Describe this as a possible label swap given the rounded inputs and
+  the unspecified aggregation. The same method gives 44.70 and 39.24 percent
+  against Qwen2.5-32B and Llama3.3-70B, close to the paper's 44.7 and 39.3.}
+\end{frame}

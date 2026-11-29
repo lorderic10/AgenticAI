@@ -1,0 +1,78 @@
+\begin{frame}{Search-o1 on the same question}
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      trace panel/.style={rounded corners=3pt, align=left, text width=6.15cm,
+                         inner sep=5pt, outer sep=0pt, anchor=north west},
+      trace connection/.style={-{Latex[length=2.1mm]}, very thick}]
+
+    \node[trace panel, draw=unirot!45, fill=unirot!3] (main) at (0,0) {
+      \textbf{Main Reasoner}\par\smallskip
+      \textbf{Question \(\questionVar\)}\enspace Which 2016 film stars Xavier Samuel
+      and the actress who played Vasilisa Dragomir in \emph{Vampire Academy}?
+      \par\smallskip
+      \textquotedblleft First, I need to identify who played \ldots{}\textquotedblright
+      \par\smallskip
+      {\scriptsize\color{good}\ttfamily
+        <|begin\_search\_query|>\par
+        Vasilisa Dragomir actress Vampire Academy\par
+        <|end\_search\_query|>\hfill
+        \textcolor{unirot}{\sffamily\bfseries Pause}\par}
+    };
+
+    \node[trace panel, draw=good!50, fill=good!4] (prepare) at (7.1,0) {
+      \textbf{Retriever and Refiner Agent}\par\smallskip
+      \textbf{Search API}\enspace retrieves three paragraphs \(\documentsVar[^{(1)}]\).\par
+      {\scriptsize\color{muted}Lucy Fry, Frostbite, Vampire Academy}\par\smallskip
+      \textbf{Refiner input}\par
+      Query + prior steps + retrieved paragraphs.\par\smallskip
+      \textquotedblleft Lucy Elizabeth Fry
+      \textcolor{muted}{(born 13 March 1992)}
+      \ldots{} portraying \ldots{} Vasilisa Dragomir in the film
+      \emph{Vampire Academy}.\textquotedblright
+    };
+
+    \coordinate (return row) at ([yshift=-2.5mm]current bounding box.south west);
+    \node[trace panel, fill=blue!6] (injected) at (return row -| main.west) {
+      {\scriptsize\textcolor{blue}{\texttt{<|begin\_search\_result|>}}}\par
+      Lucy Fry played Vasilisa Dragomir.\par
+      {\scriptsize\textcolor{blue}{\texttt{<|end\_search\_result|>}}}
+    };
+    \node[trace panel, draw=good!50, fill=good!8] (refined)
+        at (injected.north west -| prepare.west) {
+      \textbf{Refiner output}\enspace \texttt{Final Information}\par
+      Vasilisa Dragomir $\longrightarrow$ \textbf{Lucy Fry}
+    };
+
+    \draw[trace connection, draw=good] (main.east) -- (main.east -| prepare.west);
+    \draw[trace connection, draw=blue!80!black] (refined.west) --
+      (refined.west -| injected.east);
+
+    \node[trace panel, draw=unirot!45, fill=unirot!3] at ([yshift=-1mm]injected.south west) {
+      \textbf{Resume}\enspace
+      \textquotedblleft So the actress is Lucy Fry.\textquotedblright\par
+      \ldots
+    };
+    \node[trace panel] at ([yshift=-1mm]refined.south west) {
+      \scriptsize Reason-in-Documents uses the same LRM
+      in a separate call.
+    };
+  \end{tikzpicture}
+
+  \smallskip
+  \raggedright
+  \src{HotpotQA dev\_469, local Search-o1 run. First search step and
+    eventual answer. Question and evidence shortened for the slide.}
+
+  \note{Use the same HotpotQA question as on the Agentic RAG example slide.
+  The controller pauses the main call when the search marker closes.
+  BM25 selects three paragraphs. The refiner is a separate role of the same
+  language model. It receives the current query, a shortened history of the
+  main reasoning, and the retrieved paragraphs. The example on the right
+  quotes fragments of the Lucy Fry paragraph. In the trace, the refiner
+  emits an analysis and a Final Information block. The controller extracts
+  that block and appends it between the blue markers. The blue box
+  paraphrases its first sentence. The left side resumes with the recorded
+  reaction, then issues a second query for both actors and ends with
+  Mr. Church. That second search is omitted here.}
+\end{frame}

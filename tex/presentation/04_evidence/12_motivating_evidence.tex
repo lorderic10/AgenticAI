@@ -1,0 +1,50 @@
+\begin{frame}{Reasoning style and benchmark performance}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \footnotesize
+      \textbf{Word counts on GPQA Diamond}\par\smallskip
+      \includegraphics[width=\linewidth]{../../important_papers/tex-source/arXiv-2501.05366v1/figures/words_statistics.pdf}\par
+      \src{Fig.~1 (right). Average word occurrences per output.}
+
+      \medskip
+      Sensitivity to phrasing and output length\par
+
+      \medskip
+      \textbf{+1 solved each vs.\ Direct}\par
+      AMC23 (40 tasks) \enspace AIME24 (30 tasks)
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \footnotesize
+      \textbf{Pass@1 across five benchmarks}\par\smallskip
+      \resizebox{\linewidth}{!}{\input{04_evidence/figures/pass_at_1.tex}}\par
+      \src{Table~1 and Appendix C. QwQ-32B-Preview.}
+
+      \medskip
+      \textbf{3 wins, 2 ties} vs.\ RAG Agent\par
+
+      \smallskip
+      \textbf{LiveCodeBench}\enspace Direct \(\to\) Search-o1 (\%)\par
+      \smallskip
+      {\scriptsize
+      \begin{tabular}{@{}cccc@{}}
+        Overall & Easy & Medium & Hard\\
+        \(33.0\to33.0\) & \(61.5\to57.7\) & \(29.7\to32.4\) & \(20.4\to20.4\)
+      \end{tabular}\par}
+    \end{column}
+  \end{columns}
+
+  \note{1:30, until 17:45. The left chart shows four words and three methods.
+  \emph{Perhaps} and \emph{alternatively} drop with Search-o1, while
+  \emph{wait} rises from 7.8 to 8.2 compared with Direct. These are absolute
+  counts per output. The authors use them as a proxy for uncertainty.
+  Standard RAG also lowers \emph{perhaps} on GPQA Diamond, with a 0.5
+  percentage point difference in Pass@1.
+  On the right, Search-o1's differences from RAG Agent are 2.0, 1.4, 0.0,
+  0.0, and 6.2 percentage points, in benchmark order. The differences from
+  Direct are 5.5, 3.2, 2.5, 3.4, and 0.0. The gains on AMC and AIME each
+  amount to one additional solved task. On LiveCodeBench, Search-o1
+  matches Direct at 33.0 overall. The score falls on easy tasks, rises
+  on medium tasks, and stays at 20.4 on hard tasks.}
+\end{frame}

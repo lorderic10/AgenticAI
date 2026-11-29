@@ -1,0 +1,53 @@
+\begin{frame}{Token use and inference cost in our tests}
+  \small
+  \textbf{Qwen3-32B}\hfill
+  \textbf{(20 HotpotQA \(+\) 22 2Wiki \(+\) 1 MuSiQue) \(\times\) 4 methods}
+
+  \smallskip
+  \footnotesize
+  \textbf{Plotted tests}\enspace Local BM25, top 3 passages per query\hfill
+  \textbf{Separate web pilots}\enspace Yahoo Search via \texttt{DDGS}
+
+  \smallskip
+  {\centering
+    \resizebox{\linewidth}{!}{\input{05_assessment/figures/token_usage.tex}}\par}
+
+  \smallskip
+  \src{Sampling\enspace \(T=0.7\) \(\cdot\) top-\(p=0.8\) \(\cdot\)
+    top-\(k=20\) \(\cdot\) repetition penalty \(=1.05\)}\par
+
+  \smallskip
+  {\scriptsize
+  \renewcommand{\arraystretch}{1}
+  \begin{tabularx}{\linewidth}{@{}X r @{\hspace{2em}} X r@{}}
+    \toprule
+    \multicolumn{2}{@{}l}{\textbf{Mean model calls per question}} &
+    \multicolumn{2}{@{}l@{}}{\textbf{Configured budgets}}\\
+    \midrule
+    Direct & 1.00 & Main output per call & 16,384 tokens\\
+    Std RAG & 1.00 & Refiner output per call & 4,096 tokens\\
+    Agentic RAG & 4.72 & Main calls per question & 8\\
+    Search-o1 & 4.77 & Searches per question & 4\\
+    \quad Of which refiner & 1.88 & Page fetches per question (Agentic RAG) & 4\\
+    \bottomrule
+  \end{tabularx}\par}
+
+  \smallskip
+  \src{DeepInfra usage logs. All main and refiner calls per attempt.
+    43 of 44 pool questions with token data for all four methods.}
+
+  \note{1:00, until 27:00. All four methods use Qwen/Qwen3-32B through
+  DeepInfra on the same 43 questions from kandidaten\_pool\_001. One of
+  the 44 candidate questions had a Direct API error and no Direct token
+  usage. The remaining 172 method attempts include four Agentic RAG
+  attempts without a final answer, with their consumed tokens counted.
+
+  Sum the provider's input and output across all calls per attempt before
+  averaging. Input includes repeated context. Output includes model
+  reasoning and tool query text as well as answers. Search-o1 includes
+  81 separate refiner calls. Model calls per question are similar for
+  Agentic RAG and Search-o1. With local BM25, Search-o1 has less input
+  and more output than Agentic RAG. The separate Yahoo via DDGS web
+  pilots use a different retrieval setup and are excluded from the
+  averages.}
+\end{frame}

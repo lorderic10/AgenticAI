@@ -1,0 +1,36 @@
+\begin{frame}{Where it sits in the seminar}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+      >{\raggedright\arraybackslash}p{4.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Connection} & \textbf{What it contributes} & \textbf{What it implies here}\\
+    \midrule
+    ReAct & Reason--act--observe loop; tool observations enter the context. &
+    Search-o1 uses the same loop; the refiner, not the control policy, is the
+    addition.\\
+    GuardAgent & A separate agent translates rules into a check plan and
+    executable code. &
+    Search-o1 has no independent checker; the refiner is the same model.\\
+    MedAgentBoard & Multi-agent collaboration is task-dependent and does not
+    guarantee gains. &
+    Architecture labels are not evidence; evaluate per task.\\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.45em}
+  \begin{minipage}{0.88\textwidth}
+    \raggedright
+    \small
+    The design lesson is not ``add more modules''. It is: separate the evidence
+    processor from the reasoner, and then also separate the verifier.
+  \end{minipage}
+
+%   \takeaway{Decomposition helps when the interfaces are measured.}
+  \note{Choose only three connections; the seminar has nineteen
+  papers, but a talk needs a few sharp ones. ReAct explains the loop,
+  GuardAgent explains the missing verifier, and MedAgentBoard explains why the
+  architecture label is not evidence.}
+\end{frame}

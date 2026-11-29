@@ -1,0 +1,63 @@
+\begin{frame}{What does the refiner receive and return?}
+  \small
+  {\centering
+    \(\text{\bfseries Reason-in-Documents}\quad
+      (\instructionVar[_{\mathrm{docs}}],
+       \reasoningVar^{(<i)},
+       \queryVar{(i)},
+       \documentsVar[^{(i)}])
+       \longmapsto \refinedInfoVar{(i)}\)\par}
+  \smallskip
+
+  \begin{promptblock}{instructionred}{\(\instructionVar[_{\mathrm{docs}}]\)\enspace Refinement instructions}
+    \textbf{Analyze}\quad Read the pages in light of the query and prior reasoning.\\[0.2em]
+    \textbf{Select}\quad Extract facts that help the main reasoning chain continue.\\[0.2em]
+    \textbf{Format}\quad Put the selected information under \texttt{**Final Information**}.
+  \end{promptblock}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{promptblock}{black}{\(\reasoningVar^{(<i)}\)\enspace Prior reasoning}
+        \textbf{Previous Reasoning Steps}\par
+        Selected steps up to search \(i\)
+      \end{promptblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{promptblock}{good}{\(\queryVar{(i)}\)\enspace Search query}
+        \textbf{Current Search Query}\par
+        Vasilisa Dragomir actress Vampire Academy
+      \end{promptblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{promptblock}{blue}{\(\documentsVar[^{(i)}]\)\enspace Web pages}
+        \textbf{Searched Web Pages}\par
+        Ranked excerpts, titles, and snippets
+      \end{promptblock}
+    \end{column}
+  \end{columns}
+
+  \begin{promptblock}{blue}{\(\refinedInfoVar{(i)}\)\enspace Evidence returned to the main reasoner}
+    \texttt{**Final Information**}\enspace Lucy Fry played Vasilisa Dragomir.\par
+    \smallskip
+    Text after the heading \(\to\) insertion between the search-result markers
+  \end{promptblock}
+
+  \smallskip
+  \src{Search-o1 \S3.4 and Appendices A.1 and B.1.
+    Heading from the released code. Example adapted from HotpotQA \texttt{dev\_469}.}
+
+  \note{1:15, until 11:30. The tuple matches the actual prompt ingredients:
+  a task instruction and three inserted fields. The refiner sees the
+  prior reasoning, the current search query, and the retrieved pages.
+  In the paper, \(\reasoningVar^{(<i)}\) is the chain before that query.
+  The released runner passes a shortened trace that includes the query
+  markers. Read the query as one subgoal of the question on the previous
+  slide.
+
+  Section 3.4 describes two phases within one generation. The model
+  analyzes the documents and then writes the selected facts. The arrow
+  denotes the extracted evidence returned by the controller. The
+  fallback under the same heading is No helpful information found.
+  The controller appends the extracted text between search-result
+  markers in the main sequence.}
+\end{frame}

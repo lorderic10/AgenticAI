@@ -1,0 +1,55 @@
+\begin{frame}{Benchmarks and question formats}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.04}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Group & \textbf{Benchmark} & \textbf{Question type} & \textbf{Answer}\\
+    \midrule
+    \multicolumn{4}{@{}l@{}}{\textcolor{unirot}{\textbf{Reasoning tasks}}\enspace Pass@1}\\
+    \multirow{2}{*}{Science}
+      & GPQA Diamond (198) & Graduate-level physics, chemistry, and biology & \multirow{2}{*}{Choice A--D}\\
+      & GPQA Extended (546) & Broader GPQA split for the human comparison & \\
+    \multirow{3}{*}{Mathematics}
+      & MATH500 (500) & Math problems across topics and difficulty levels & Exact math answer\\
+      & AMC 2023 (40) & Adapted AMC 12A/12B competition problems & \multirow{2}{*}{Integer}\\
+      & AIME 2024 (30) & Multi-step problems from AIME I and II & \\
+    Programming
+      & LiveCodeBench (112) & Recent contest problems with input/output tests & Python code\\
+    \midrule
+    \multicolumn{4}{@{}l@{}}{\textcolor{unirot}{\textbf{Open-domain QA}}\enspace Exact match and token F1}\\
+    \multirow{2}{*}{Single-hop}
+      & Natural Questions & Real Google queries with Wikipedia answers & \multirow{6}{*}{Short answer}\\
+      & TriviaQA & Questions from trivia sites and competitions & \\
+    \multirow{4}{*}{Multi-hop}
+      & HotpotQA & Link or compare facts across Wikipedia passages & \\
+      & 2WikiMultiHopQA & Questions with explicit evidence paths & \\
+      & MuSiQue & Two to four linked single-hop questions & \\
+      & Bamboogle & Questions selected to resist direct Google lookup & \\
+    \bottomrule
+  \end{tabularx}
+
+  \medskip
+  \footnotesize
+  \textbf{MATH500}\enspace Find the units digit of \(18^6\). \(\to\) \(4\)\\[0.2em]
+  \textbf{Bamboogle}\enspace Who was U.S.\ president when Citibank was founded?
+  \(\to\) James Madison
+
+  \smallskip
+  \src{Search-o1 \S4.1, Appendices A.4 and C, Tables 1 and 4.
+    Dataset examples MATH500 \texttt{test\_350} and Bamboogle \texttt{test\_0}.}
+
+  \note{1:00, until 15:15. Start with the type of solution expected:
+  a choice for science, an exact answer for math, runnable code for
+  programming, and a short factual answer for open-domain QA. The AMC
+  evaluation uses adapted AMC 12A and 12B tasks with integer answers.
+  GPQA Diamond is a subset of Extended. Extended is used for the human
+  comparison. LiveCodeBench uses contest tasks from August to November
+  2024 according to the paper.
+
+  Use the two examples to distinguish deriving an answer from combining
+  facts. The MATH500 question needs the units-digit cycle of powers of 8.
+  The shortened Bamboogle question requires connecting Citibank's founding
+  year to the president in office at the time. Some comparison questions
+  in HotpotQA or 2Wiki have yes/no answers. Exact match checks normalized
+  answer equality and token F1 credits partial overlap.}
+\end{frame}

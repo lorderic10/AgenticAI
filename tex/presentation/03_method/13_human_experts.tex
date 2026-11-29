@@ -1,0 +1,61 @@
+\begin{frame}{Human and model evaluation on GPQA Extended}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Human reference}
+      \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item 546 graduate-level science questions
+        \item GPQA validation (Nov.\ 2023 preprint)
+        \item PhD holders and doctoral students
+        \item In-field and cross-field validation
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Question field}\par\smallskip
+      \scriptsize
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+        \toprule
+        \textbf{Group} & \textbf{Physics} & \textbf{Chemistry} & \textbf{Biology}\\
+        \midrule
+        Physicists & \textcolor{good}{\textbf{In field}} & Cross-field & Cross-field\\
+        Chemists   & Cross-field & \textcolor{good}{\textbf{In field}} & Cross-field\\
+        Biologists & Cross-field & Cross-field & \textcolor{good}{\textbf{In field}}\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \textbf{Model variants on the same split}\enspace QwQ-32B-Preview\par
+  \smallskip
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Method} & \textbf{Evidence available to the model}\\
+    \midrule
+    Direct Reasoning & Internal model knowledge\\
+    Standard RAG & Top 10 documents for the original question, provided up front\\
+    Search-o1 & On-demand web search plus a separate QwQ refinement call\\
+    \bottomrule
+  \end{tabularx}
+
+  \medskip
+  \src{\href{https://arxiv.org/abs/2311.12022v1}{Rein et al., GPQA preprint}.
+    \href{https://arxiv.org/html/2311.12022\#S2.SS1}{GPQA validation protocol}.
+    Search-o1 Table 3 and Appendix C.}
+
+  \note{1:00, until 16:15. The date refers to the original GPQA preprint.
+  Search-o1 uses that study's human data as a reference. GPQA recruited
+  specialists with a completed or ongoing PhD in physics, chemistry, or
+  biology. Each question had two in-field checks during the revision
+  process and three cross-field validators. Cross-field validators could
+  search the web. The protocol prohibited language-model assistance.
+
+  The matrix groups answers by the expert's specialty and the question's
+  subject. The three model variants use the same QwQ-32B-Preview
+  backbone and the same GPQA Extended split. They differ in how they
+  obtain external evidence. Search-o1 uses QwQ in two separate roles,
+  one for main reasoning and one for refining retrieved pages.}
+\end{frame}

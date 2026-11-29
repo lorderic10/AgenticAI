@@ -1,0 +1,30 @@
+\begin{frame}{Search-o1: delegate reading to a refiner}
+  \small
+  The same retrieval loop, with a \textcolor{good}{\textbf{separate refinement call}}.
+
+  \begin{center}
+    \retrievalgraph{2}
+  \end{center}
+
+  \small
+  \textbf{Main reasoner:} continue the derivation.\hfill
+  \textbf{Refiner:} read, select, and align.
+
+  \medskip
+  \src{Paper, \S3.3--3.5. Same LRM, separate prompts and contexts;
+    no additional training. The main generation pauses during retrieval.}
+
+  \note{Return to exactly the same graph. The green refiner replaces direct
+  insertion of unrefined evidence. It receives the retrieved text, the
+  current query, and prior reasoning steps. It selects relevant information,
+  condenses it, and adapts it to what the main sequence currently needs.
+  Only Final Information is appended to the main reasoning context; the
+  refiner's longer document analysis stays in its separate call.
+  Agent here denotes a separate role and call of the same LRM, not different
+  model weights or an independent verifier. The controller pauses main
+  generation until retrieval and refinement finish, then resumes it.
+  The main reasoner still formulates the query and uses the returned note;
+  it delegates the extended document analysis. Avoid claiming that this
+  guarantees coherence or prevents wrong turns: that is the design goal
+  whose evidence we will assess.}
+\end{frame}

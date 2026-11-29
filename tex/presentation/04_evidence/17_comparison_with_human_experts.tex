@@ -1,0 +1,87 @@
+\begin{frame}{Human experts --- own field vs. overall}
+  \definecolor{expertSearch}{HTML}{5B6E96}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \small\textbf{Own-field comparison}
+
+      \smallskip
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\linewidth, height=5.0cm,
+            ybar=1pt, bar width=13pt,
+            xmin=0.5, xmax=3.5, ymin=0, ymax=100,
+            xtick={1,2,3}, xticklabels={Physics,Chemistry,Biology},
+            ytick={0,25,50,75,100}, ylabel={Accuracy (\%)},
+            axis lines=left, tick align=outside,
+            xtick style={draw=none},
+            ymajorgrids, grid style={black!12},
+            font=\sffamily\footnotesize,
+            nodes near coords,
+            every node near coord/.append style={font=\scriptsize,
+              /pgf/number format/fixed, /pgf/number format/precision=1,
+              /pgf/number format/fixed zerofill},
+            area legend, legend columns=2,
+            legend style={draw=none, font=\scriptsize,
+              at={(0.5,-0.17)}, anchor=north},
+          ]
+          % Table 3: diagonal human cells, not a single human group.
+          \addplot[fill=black!30, draw=none,
+            every node near coord/.append style={xshift=-3pt}] coordinates
+            {(1,57.9) (2,72.6) (3,68.9)};
+          \addplot[fill=expertSearch, draw=none,
+            every node near coord/.append style={xshift=3pt}] coordinates
+            {(1,68.7) (2,40.7) (3,69.5)};
+          \legend{Specialist in own field,Search-o1}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \centering
+      \small\textbf{Cross-domain overall}
+
+      \smallskip
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=0.88\linewidth, height=5.0cm,
+            xbar, bar width=10pt,
+            xmin=0, xmax=100, ymin=0.4, ymax=4.6,
+            ytick={1,2,3,4},
+            yticklabels={Search-o1,Biologists,Chemists,Physicists},
+            xtick={0,50,100}, xlabel={Accuracy (\%)},
+            axis lines=left, tick align=outside,
+            ytick style={draw=none},
+            xmajorgrids, grid style={black!12},
+            font=\sffamily\scriptsize,
+            nodes near coords, nodes near coords align={horizontal},
+            every node near coord/.append style={font=\scriptsize,
+              /pgf/number format/fixed, /pgf/number format/precision=1,
+              /pgf/number format/fixed zerofill},
+          ]
+          \addplot[fill=black!30, draw=none] coordinates
+            {(39.9,4) (48.9,3) (37.2,2)};
+          \addplot[fill=expertSearch, draw=none] coordinates {(57.9,1)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.5em}
+  \centering
+  \small\textbf{Cross-domain average}\quad$\neq$\quad\textbf{Own-field expertise}
+
+  \medskip
+  \src{GPQA Extended, Search-o1 Table 3. Human reference from Rein et al. (2023).}
+
+  \note{1:00, until 22:00. Read the left panel as three different human
+  groups, each in its own subject. The chemistry specialists score 72.6
+  percent to Search-o1's 40.7. In biology the values differ by just 0.6
+  percentage points, with only point estimates available.
+
+  The right panel averages across physics, chemistry, and biology for each
+  group. Search-o1 scores 57.9 percent overall. Comparing these aggregates
+  answers a cross-domain question. Comparing the left bars answers a
+  specialty question. The human data comes from the GPQA validation study.
+  The comparison therefore combines results produced under distinct
+  experimental conditions.}
+\end{frame}
