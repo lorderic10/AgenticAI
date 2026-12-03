@@ -1,53 +1,59 @@
-\begin{frame}{Token use and inference cost in our tests}
+\begin{frame}{Token use and accuracy in our tests}
   \small
-  \textbf{Qwen3-32B}\hfill
-  \textbf{(20 HotpotQA \(+\) 22 2Wiki \(+\) 1 MuSiQue) \(\times\) 4 methods}
+  \textbf{Qwen3-32B}\enspace$\cdot$\enspace Yahoo web search\hfill
+  \textbf{286 matched questions}\enspace$\cdot$\enspace 11 benchmarks
 
   \smallskip
-  \footnotesize
-  \textbf{Plotted tests}\enspace Local BM25, top 3 passages per query\hfill
-  \textbf{Separate web pilots}\enspace Yahoo Search via \texttt{DDGS}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \footnotesize\textbf{Mean tokens per question}\par\smallskip
+      \resizebox{\linewidth}{!}{\input{05_assessment/figures/token_usage.tex}}\par
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \footnotesize\textbf{Accuracy (\%)}\par\smallskip
+      \scriptsize
+      \setlength{\tabcolsep}{1.3pt}
+      \renewcommand{\arraystretch}{0.96}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{2cm}rrrrrr@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{RAG} & \multicolumn{2}{c}{Search-o1}\\
+        \cmidrule(lr){4-5}\cmidrule(l){6-7}
+        Benchmark & $n$ & Direct & Std & Agentic & Refined & Raw\\
+        \midrule
+        MATH-500       & 34 & 91.2 & \underline{94.1} & 85.3 & 91.2 & \underline{94.1}\\
+        AMC 2023       & 22 & \underline{100} & \underline{100} & \underline{100} & \underline{100} & 95.5\\
+        AIME 2024      & 10 & 70 & 80 & 70 & 70 & \underline{90}\\
+        GPQA Diamond   & 22 & 59.1 & \underline{68.2} & 59.1 & 50 & 50\\
+        Natural Questions & 41 & 22 & \underline{34.1} & 22 & 31.7 & 26.8\\
+        TriviaQA       & 38 & 63.2 & \underline{68.4} & 55.3 & \underline{68.4} & 60.5\\
+        HotpotQA       & 23 & 43.5 & \underline{52.2} & 47.8 & 43.5 & \underline{52.2}\\
+        2WikiMultiHopQA & 16 & 37.5 & 75 & 68.8 & \underline{87.5} & 75\\
+        MuSiQue        & 33 & 9.1 & 18.2 & 21.2 & 27.3 & \underline{39.4}\\
+        Bamboogle      & 29 & 48.3 & \underline{58.6} & \underline{58.6} & \underline{58.6} & \underline{58.6}\\
+        LiveCodeBench  & 18 & 72.2 & \underline{77.8} & 72.2 & \underline{77.8} & \underline{77.8}\\
+        \midrule
+        \textbf{Overall} & \textbf{286/610} & 53.1 & \underline{62.2} & 55.9 & 60.8 & 61.2\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
 
+  \vfill
+  \scriptsize
+  Raw = Search-o1 without the refiner\par
   \smallskip
-  {\centering
-    \resizebox{\linewidth}{!}{\input{05_assessment/figures/token_usage.tex}}\par}
+  \src{Paired first attempts, 2 Dec 2026. Provider-reported tokens across all calls.
+    Overall accuracy weighted by question.}
 
-  \smallskip
-  \src{Sampling\enspace \(T=0.7\) \(\cdot\) top-\(p=0.8\) \(\cdot\)
-    top-\(k=20\) \(\cdot\) repetition penalty \(=1.05\)}\par
-
-  \smallskip
-  {\scriptsize
-  \renewcommand{\arraystretch}{1}
-  \begin{tabularx}{\linewidth}{@{}X r @{\hspace{2em}} X r@{}}
-    \toprule
-    \multicolumn{2}{@{}l}{\textbf{Mean model calls per question}} &
-    \multicolumn{2}{@{}l@{}}{\textbf{Configured budgets}}\\
-    \midrule
-    Direct & 1.00 & Main output per call & 16,384 tokens\\
-    Std RAG & 1.00 & Refiner output per call & 4,096 tokens\\
-    Agentic RAG & 4.72 & Main calls per question & 8\\
-    Search-o1 & 4.77 & Searches per question & 4\\
-    \quad Of which refiner & 1.88 & Page fetches per question (Agentic RAG) & 4\\
-    \bottomrule
-  \end{tabularx}\par}
-
-  \smallskip
-  \src{DeepInfra usage logs. All main and refiner calls per attempt.
-    43 of 44 pool questions with token data for all four methods.}
-
-  \note{1:00, until 27:00. All four methods use Qwen/Qwen3-32B through
-  DeepInfra on the same 43 questions from kandidaten\_pool\_001. One of
-  the 44 candidate questions had a Direct API error and no Direct token
-  usage. The remaining 172 method attempts include four Agentic RAG
-  attempts without a final answer, with their consumed tokens counted.
-
-  Sum the provider's input and output across all calls per attempt before
-  averaging. Input includes repeated context. Output includes model
-  reasoning and tool query text as well as answers. Search-o1 includes
-  81 separate refiner calls. Model calls per question are similar for
-  Agentic RAG and Search-o1. With local BM25, Search-o1 has less input
-  and more output than Agentic RAG. The separate Yahoo via DDGS web
-  pilots use a different retrieval setup and are excluded from the
-  averages.}
+  \note{Both panels use the same 286 questions with scores and provider usage
+  available for all five methods. Count unanswered first attempts scored zero;
+  exclude questions with an infrastructure error or missing usage for any method.
+  The token bars sum input and output separately across all calls per first
+  attempt, including refiner calls and resubmitted context, then average per
+  question. LiveCodeBench pools 13 earlier and five additional 32K questions.
+  Here the provider counts resubmitted prefixes as input. The other ten
+  benchmarks use the 16K protocol. Accuracy uses math equivalence, the GPQA
+  answer option, exact match for QA, and public test cases for LiveCodeBench.
+  Standard RAG solves 178 questions overall, Search-o1 with the refiner 174,
+  and Search-o1 Raw 175. These are descriptive differences on the matched sample.}
 \end{frame}

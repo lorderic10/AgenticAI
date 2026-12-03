@@ -5,11 +5,15 @@ from __future__ import annotations
 import os
 import random
 import time
+import math
+from contextlib import nullcontext
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from openai import OpenAI
+from openai import APIConnectionError, OpenAI
 
 from .config import RunConfig
 
@@ -32,6 +36,8 @@ class Generation:
     attempts: int = 1
     raw: dict[str, Any] | None = None
     dropped_params: list[str] = field(default_factory=list)
+    transport_events: list[dict[str, Any]] = field(default_factory=list)
+    transport_elapsed_s: float | None = None
 
 
 class ModelClient(Protocol):
@@ -58,6 +64,41 @@ def usage_numbers(usage: dict[str, Any] | None) -> tuple[int, int, int]:
     return prompt, completion, total
 
 
+def _retry_delay(exc: Exception, attempt: int) -> float:
+    """Honor provider backoff on HTTP errors, with jitter for simultaneous workers."""
+    delay = min(2 ** (attempt - 1), 20)
+    headers = getattr(getattr(exc, "response", None), "headers", {})
+    retry_after = headers.get("Retry-After")
+    if retry_after:
+        try:
+            seconds = float(retry_after)
+        except ValueError:
+            try:
+                date = parsedate_to_datetime(retry_after)
+                seconds = (date - datetime.now(timezone.utc)).total_seconds()
+            except (TypeError, ValueError, OverflowError):
+                seconds = 0.0
+        if math.isfinite(seconds):
+            delay = max(delay, seconds)
+    return delay + random.random()
+
+
+def _transport_event(attempt, outcome, elapsed, *, exc=None, backoff=0.0):
+    """Only fixed diagnostics; never exception messages, requests or headers."""
+    names, visited = [], set()
+    cause = exc
+    while isinstance(cause, BaseException) and id(cause) not in visited and len(visited) < 8:
+        visited.add(id(cause))
+        name = type(cause).__name__
+        if name not in names:
+            names.append(name)
+        cause = cause.__cause__ if cause.__cause__ is not None else cause.__context__
+    status = getattr(exc, "status_code", None)
+    return {"attempt": attempt, "outcome": outcome, "exception_types": names,
+            "http_status": status if type(status) is int else None,
+            "elapsed_s": round(max(0.0, elapsed), 6), "backoff_s": backoff}
+
+
 class DeepInfraClient:
     """OpenAI-compatible raw-text completion client for DeepInfra.
 
@@ -66,7 +107,8 @@ class DeepInfraClient:
     with a hidden reasoning channel.
     """
 
-    def __init__(self, cfg: RunConfig, *, api_key: str | None = None):
+    def __init__(self, cfg: RunConfig, *, api_key: str | None = None, on_rate_limit=None, sdk_client=None,
+                 request_gate=None):
         key = api_key or os.environ.get(cfg.api_key_env)
         if not key:
             raise RuntimeError(
@@ -74,12 +116,27 @@ class DeepInfraClient:
                 "The key is never written to the run directory."
             )
         self.cfg = cfg
-        self._client = OpenAI(
+        self.on_rate_limit = on_rate_limit
+        self.request_gate = request_gate
+        self.last_transport_diagnostics: dict[str, Any] | None = None
+        self._client = sdk_client if sdk_client is not None else OpenAI(
             api_key=key,
             base_url=cfg.base_url,
             timeout=cfg.timeout_s,
             max_retries=0,
         )
+
+    def _transport_snapshot(self, events, started, *, exc=None):
+        diagnostics = {"attempts": len(events), "events": [dict(event) for event in events],
+                       "elapsed_s": round(max(0.0, time.monotonic() - started), 6)}
+        self.last_transport_diagnostics = diagnostics
+        if exc is not None:
+            try:
+                # Preserve the SDK exception class/str and all existing callers.
+                exc.search_o1_transport = diagnostics
+            except Exception:
+                pass  # _call can read the same snapshot from this client.
+        return diagnostics
 
     def generate(
         self,
@@ -94,6 +151,9 @@ class DeepInfraClient:
         repetition_penalty: float | None = None,
         seed: int | None = None,
     ) -> Generation:
+        self.last_transport_diagnostics = None
+        started = time.monotonic()
+        events: list[dict[str, Any]] = []
         temperature = self.cfg.temperature if temperature is None else temperature
         top_p = self.cfg.top_p if top_p is None else top_p
         top_k = self.cfg.top_k if top_k is None else top_k
@@ -127,13 +187,22 @@ class DeepInfraClient:
                 if extra_body:
                     kwargs["extra_body"] = dict(extra_body)
 
-                response = self._client.completions.create(**kwargs)
+                with getattr(self, "request_gate", None) or nullcontext():
+                    t0 = time.monotonic()
+                    try:
+                        response = self._client.completions.create(**kwargs)
+                    except Exception as exc:
+                        if getattr(exc, "status_code", None) == 429 and getattr(self, "on_rate_limit", None):
+                            self.on_rate_limit(_retry_delay(exc, attempt))
+                        raise
                 latency = time.monotonic() - t0
                 choice = response.choices[0] if response.choices else None
                 text = (choice.text if choice is not None else "") or ""
                 finish = choice.finish_reason if choice is not None else None
                 raw = response.model_dump() if hasattr(response, "model_dump") else None
                 usage = raw.get("usage", {}) if isinstance(raw, dict) else {}
+                events.append(_transport_event(attempt, "success", latency))
+                diagnostics = self._transport_snapshot(events, started)
                 return Generation(
                     text=text,
                     finish_reason=finish,
@@ -144,9 +213,12 @@ class DeepInfraClient:
                     attempts=attempt,
                     raw=raw,
                     dropped_params=dropped,
+                    transport_events=diagnostics["events"],
+                    transport_elapsed_s=diagnostics["elapsed_s"],
                 )
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
+                elapsed = time.monotonic() - t0
                 status = getattr(exc, "status_code", None)
                 message = str(exc).lower()
 
@@ -169,13 +241,24 @@ class DeepInfraClient:
                         dropped.append("seed")
                         changed = True
                     if changed:
+                        outcome = "parameter_fallback" if attempt <= self.cfg.max_retries else "final_error"
+                        events.append(_transport_event(attempt, outcome, elapsed, exc=exc))
+                        self._transport_snapshot(events, started, exc=exc)
                         continue
 
                 retryable = status in (408, 409, 429, 500, 502, 503, 504)
+                # The SDK wraps transport timeouts as APITimeoutError, a subclass
+                # of APIConnectionError whose message is "Request timed out.".
+                retryable = retryable or isinstance(exc, (APIConnectionError, TimeoutError, ConnectionError))
                 retryable = retryable or (status is None and ("timeout" in message or "connection" in message))
                 if retryable and attempt <= self.cfg.max_retries:
-                    time.sleep(min(2 ** (attempt - 1), 20) + random.random())
+                    delay = _retry_delay(exc, attempt)
+                    events.append(_transport_event(attempt, "retry", elapsed, exc=exc, backoff=delay))
+                    self._transport_snapshot(events, started, exc=exc)
+                    time.sleep(delay)
                     continue
+                events.append(_transport_event(attempt, "final_error", elapsed, exc=exc))
+                self._transport_snapshot(events, started, exc=exc)
                 raise
 
         assert last_error is not None

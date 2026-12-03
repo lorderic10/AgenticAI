@@ -1,0 +1,67 @@
+\begin{frame}{Four ways to answer the same question}
+  \small
+  \( (\instructionVar,\questionVar,\documentsVar[_{0}])
+     \mapsto (\reasoningVar,\answerVar) \)\enspace
+  \textcolor{muted}{Initial prompt \(\mapsto\) reasoning and final answer}
+
+  \medskip
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Method & \textbf{Initial prompt} & \textbf{Next reasoning token}
+      & \textbf{What the main reasoner reads} \\
+    \midrule
+    Direct
+      & \((\lambda,\questionVar,\lambda)\)
+      & \(P(\reasoningVar_t \mid h_t)\)
+      & Task prompt only. Answer from model knowledge. \\
+    \addlinespace[0.6ex]
+    Std RAG
+      & \((\instructionVar[_{\mathrm{Std}}],\questionVar,\documentsVar[_{\questionVar}])\)
+      & \(P(\reasoningVar_t \mid h_t,\documentsVar[_{\questionVar}])\)
+      & Top 10 documents for the original question, supplied once up front. \\
+    \addlinespace[0.6ex]
+    Agentic RAG
+      & \((\instructionVar[_{\mathrm{Agent}}],\questionVar,\lambda)\)
+      & \(P(\reasoningVar_t \mid h_t,\documentsVar[_{<t}])\)
+      & The model writes queries, reads snippets and opens selected pages. \\
+    \addlinespace[0.6ex]
+    Search-o1
+      & \((\instructionVar[_{\mathrm{o1}}],\questionVar,\lambda)\)
+      & \(P(\reasoningVar_t \mid h_t,\refinedInfoVar{(1:i)})\)
+      & The model writes queries. A refiner reads the pages and returns only \emph{Final Information}. \\
+    \noalign{\vskip0.6ex\hbox{\tikz\draw[thin,dashed] (0,0) -- (\linewidth,0);}\vskip0.4ex}
+    Humans
+      & \multicolumn{3}{l@{}}{Experts in physics, chemistry and biology. Comparison on GPQA Extended only.} \\
+    \bottomrule
+  \end{tabularx}
+
+  \medskip
+  \scriptsize
+  \(\lambda\) = empty slot\qquad
+  \(\instructionVar\) = extra retrieval instruction\qquad
+  Task and answer-format instructions apply throughout.\par
+  \smallskip
+  \(h_t=(\instructionVar,\questionVar,\reasoningVar_{<t})\)\qquad
+  \(\documentsVar[_{<t}]\) = raw evidence received so far\qquad
+  \(\refinedInfoVar{(1:i)}\) = notes from the first \(i\) searches
+
+  \vfill
+  \src{Search-o1 \S3.1--3.5, \S4.2 (baselines) and Table~3 (human experts). Conditional distributions adapted for comparison.}
+
+  \note{Read the initial-prompt column first. Direct receives the benchmark
+  question and its answer-format instructions. The empty first slot means
+  that it has no additional retrieval instruction. Standard RAG is the only
+  method that starts with documents. Both interactive methods start with the
+  question and tool instructions and can finish without searching.
+  The probability column describes the next model-generated reasoning token.
+  Here the common task instructions are implicit, and the reasoning prefix in
+  h_t contains the main model's own tokens, including its earlier queries.
+  Tool responses available before token t are shown separately. In Agentic
+  RAG these are snippets and any page text the model requested. In Search-o1,
+  i counts completed searches before t, each with a separate refinement call.
+  The main reasoner sees the extracted Final Information from those calls.
+  It uses this context to continue reasoning and produce the final answer.}
+\end{frame}

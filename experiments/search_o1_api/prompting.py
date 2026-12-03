@@ -6,6 +6,7 @@ copied, so the harness can point to the exact prompt source.
 
 from __future__ import annotations
 
+import keyword
 import re
 import string
 import sys
@@ -101,7 +102,7 @@ class PromptBuilder:
             kwargs.pop("enable_thinking", None)
             return self.tokenizer.apply_chat_template(messages, **kwargs)
 
-    def task_instruction(self, q: BenchmarkQuestion) -> str:
+    def task_instruction(self, q: BenchmarkQuestion, *, legacy_code_stdio: bool = False) -> str:
         if q.task_type == "multiple_choice":
             return original_prompts.get_task_instruction_multi_choice(
                 q.question_with_choices, model_name=self._model_name
@@ -112,6 +113,35 @@ class PromptBuilder:
             )
         if q.task_type == "code_generation":
             title = str(q.metadata.get("question_title") or "")
+            test_type = q.metadata.get("test_type")
+            functional = (test_type == "functional"
+                          or any(case.get("type") == "functional" for case in q.test_cases)
+                          or (test_type != "stdin" and bool(q.metadata.get("fn_name"))))
+            if functional and not legacy_code_stdio:
+                name = q.metadata.get("fn_name")
+                if not isinstance(name, str) or not name.isidentifier() or keyword.iskeyword(name):
+                    raise ValueError("Functional code tasks require a valid metadata.fn_name")
+                starter = q.metadata.get("starter_code") or ""
+                if not isinstance(starter, str):
+                    raise ValueError("Functional starter_code must be a string")
+                reasoning = "Think step by step to solve it.\n\n" if self._model_name != "qwq" else ""
+                interface = (
+                    "Required interface (function-call evaluation):\n"
+                    f"The grader calls `{name}` with the parsed problem arguments and checks its returned value. "
+                    "Return the answer from that callable; do not read stdin or write a stdin/stdout driver.\n"
+                )
+                if starter.strip():
+                    interface += (
+                        "Complete the supplied starter code, preserving its class and callable signature:\n\n"
+                        f"```python\n{starter.rstrip()}\n```\n"
+                    )
+                else:
+                    interface += f"Define a function named `{name}` with the arguments described in the problem.\n"
+                return (
+                    "Generate a correct Python implementation that matches the specification and passes all tests. "
+                    "Enclose your final solution in a Python code block using triple backticks (```python).\n\n"
+                    f"{reasoning}Problem Title: {title}\n\nProblem Statement:\n{q.question}\n\n{interface}"
+                )
             return original_prompts.get_task_instruction_code(
                 q.question, question_title=title, model_name=self._model_name
             )
@@ -127,7 +157,8 @@ class PromptBuilder:
         return instruction + "\n\n" + self.task_instruction(q)
 
     def search_o1_user(
-        self, q: BenchmarkQuestion, max_search_limit: int, *, local_pool: bool = False
+        self, q: BenchmarkQuestion, max_search_limit: int, *, local_pool: bool = False,
+        legacy_code_stdio: bool = False,
     ) -> str:
         if q.task_type == "multiple_choice":
             instruction = original_prompts.get_gpqa_search_o1_instruction(max_search_limit)
@@ -141,7 +172,7 @@ class PromptBuilder:
             instruction = original_prompts.get_multiqa_search_o1_instruction(max_search_limit)
         if local_pool:
             instruction += "\nThe search tool ranks the stored benchmark passages for this question.\n\n"
-        return instruction + self.task_instruction(q)
+        return instruction + self.task_instruction(q, legacy_code_stdio=legacy_code_stdio)
 
     def agentic_rag_user(
         self, q: BenchmarkQuestion, max_search_limit: int, max_fetch_limit: int, *,
@@ -243,6 +274,66 @@ def parse_tool_request(text: str) -> ToolRequest | None:
             close + len(end) if complete else len(text),
         ))
     return max(candidates, key=lambda request: request.start) if candidates else None
+
+
+def prepare_agentic_tool_request(text: str, finish_reason: str) -> tuple[str, ToolRequest | None, list[str], str | None]:
+    """Bound one real request before retaining any model-simulated tool output.
+
+    A stop finish can mean either a provider-stripped delimiter or normal EOS.
+    Repair a recognizable malformed delimiter at its actual position; never
+    append a closer after fabricated results/answers. Ambiguous payloads ask
+    for a corrected request and consume no search/fetch budget.
+    """
+    def reject(start: int, tool: str, notes: list[str]):
+        error = (
+            "Tool protocol error: send one search query between the search-query markers, or URLs between the URL markers. "
+            "Wait for the real tool response. Do not generate search results, page contents, or a final answer inside the request."
+        )
+        safe = text[:start] + "[Malformed tool request omitted.]"
+        return safe, ToolRequest(tool, "", False, start, len(safe)), notes, error if finish_reason == "stop" else None
+
+    markers = (("search", BEGIN_SEARCH_QUERY, END_SEARCH_QUERY), ("fetch", BEGIN_URL, END_URL))
+    candidates = [(text.find(begin), tool, begin, end) for tool, begin, end in markers if begin in text]
+    if not candidates:
+        malformed = re.search(r"<\|?begin_(search_query|url)\|?>?", text)
+        if malformed:
+            return reject(malformed.start(), "search" if malformed.group(1) == "search_query" else "fetch", [])
+        synthetic = [text.find(marker) for marker in (BEGIN_SEARCH_RESULT, BEGIN_FULL_PAGE) if marker in text]
+        if synthetic:
+            return reject(min(synthetic), "search", [])
+        return text, None, [], None
+    start, tool, begin, end = min(candidates)
+    content_start = start + len(begin)
+    delimiter = re.search(r"<\|end_(search_query|url)\|?>?", text[content_start:])
+    expected_name = "search_query" if tool == "search" else "url"
+    notes = []
+    if delimiter:
+        boundary = content_start + delimiter.start()
+        complete = delimiter.group(0) == end
+        if not complete and finish_reason != "stop":
+            return text, ToolRequest(tool, text[content_start:].strip(), False, start, len(text)), notes, None
+        repairable = delimiter.group(1) == expected_name
+        content = text[content_start:boundary].strip()
+        if repairable:
+            if not complete:
+                notes.append("Controller repaired a malformed tool delimiter at its boundary and discarded trailing model text.")
+            elif text[content_start + delimiter.end():].strip():
+                notes.append("Controller discarded model text after the tool request; only actual tool results may follow it.")
+        else:
+            content = text[content_start:]
+    else:
+        content = text[content_start:].strip()
+        complete, repairable = False, finish_reason == "stop"
+    forbidden = ("<|", "<think>", "</think>") + (() if delimiter else ("\\boxed{", "```"))
+    if not repairable or any(token in content for token in forbidden):
+        if finish_reason != "stop":
+            return text, ToolRequest(tool, content, complete, start, len(text)), notes, None
+        return reject(start, tool, notes)
+    if not delimiter:
+        if not complete:
+            notes.append("Controller restored the API-stripped tool stop marker.")
+    safe = text[:content_start] + content + end
+    return safe, ToolRequest(tool, content, True, start, len(safe)), notes, None
 
 
 def split_thinking(text: str) -> tuple[str, str]:

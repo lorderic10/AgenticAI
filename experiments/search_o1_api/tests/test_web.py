@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import errno
 import importlib.machinery
 import json
 import socket
@@ -144,6 +145,71 @@ class TestWebRetriever(unittest.TestCase):
         self.assertEqual(self.events()[-1]["status"], "error")
         self.assertEqual(self.events()[-1]["source_error"]["reason"], "empty_page_text")
 
+    def test_unavailable_page_does_not_discard_other_ranks_or_refill_from_lower_hits(self):
+        hits = [{"href": f"{URL}/{i}", "title": str(i), "body": "Evidence." if i == 1 else ""}
+                for i in range(1, 5)]
+        self.cfg.paper_defaults = True
+        live = self.make_retriever()
+        pages = [web.HTTPFailure(412), web.HTTPFailure(403), page(url=hits[2]["href"])]
+        with patch.object(live, "_provider_search", return_value=(hits, {})) as provider, \
+                patch.object(web, "_download", side_effect=pages) as download:
+            docs = live.search("Ada", 3)
+        provider.assert_called_once_with("Ada", 10)
+        self.assertEqual([call.args[0] for call in download.call_args_list], [hit["href"] for hit in hits[:3]])
+        self.assertEqual([doc.rank for doc in docs], [1, 3])
+        self.assertTrue(docs[0].context.startswith("[Snippet fallback] Evidence."))
+        self.assertIn("Analytical Engine", docs[1].context)
+        fetch_1, fetch_2, fetch_3, result = self.events()
+        self.assertEqual([e["status"] for e in (fetch_1, fetch_2, fetch_3, result)],
+                         ["snippet_fallback", "error", "ok", "ok"])
+        self.assertEqual(result["page_selection_policy"], web.PAGE_SELECTION_POLICY)
+        self.assertEqual([item["rank"] for item in result["results"]], [1, 3])
+        self.assertEqual([item["context_sha256"] for item in result["results"]], [web._hash(d.context) for d in docs])
+        self.assertEqual(result["omitted_page_hits"], [{
+            "rank": 2, "url": hits[1]["href"], "doc_id": "web-" + web._hash(hits[1]["href"])[:20],
+            "reason": "no_page_or_snippet", "source_error": {"type": "HTTPFailure", "http_status": 403},
+            "page_cache_sha256": fetch_2["cache_sha256"]}])
+        self.cfg.web_cache_only = True
+        replay = self.make_retriever("replay.jsonl")
+        with patch.object(replay, "_provider_search") as provider, patch.object(web, "_download") as download:
+            self.assertEqual(replay.search("Ada", 3), docs)
+            with self.assertRaises(web.PageEvidenceUnavailable):
+                replay.fetch(hits[1]["href"])
+        provider.assert_not_called()
+        download.assert_not_called()
+        self.assertTrue(all(e["cache_hit"] for e in self.events("replay.jsonl")))
+        self.assertEqual(self.events("replay.jsonl")[3]["omitted_page_hits"], result["omitted_page_hits"])
+
+    def test_ranked_hits_without_any_usable_evidence_remain_an_explicit_failure(self):
+        hits = [{"href": URL, "body": ""}, {"href": URL + "/blank", "body": ""}]
+        with patch.object(self.retriever, "_provider_search", return_value=(hits, {})), \
+                patch.object(web, "_download", side_effect=[web.HTTPFailure(404), page(b"<html></html>")]):
+            with self.assertRaises(web.SearchError) as error:
+                self.retriever.search("Ada", 2)
+        self.assertEqual(error.exception.reason, "no_usable_page_evidence")
+        result = self.events()[-1]
+        self.assertEqual((result["status"], result["results"]), ("error", []))
+        self.assertEqual([hit["rank"] for hit in result["omitted_page_hits"]], [1, 2])
+        self.assertEqual(result["omitted_page_hits"][1]["source_error"]["reason"], "empty_page_text")
+
+    def test_proxy_authentication_and_missing_replay_inputs_abort_the_whole_search(self):
+        hits = [{"href": URL, "body": ""}, {"href": URL + "/second", "body": "A snippet."}]
+        with patch.object(self.retriever, "_provider_search", return_value=(hits, {})), \
+                patch.object(web, "_download", side_effect=[page(), web.HTTPFailure(407)]):
+            with self.assertRaises(web.SearchError):
+                self.retriever.search("Ada", 2)
+        first, second, result = self.events()
+        self.assertEqual(first["status"], "ok")
+        self.assertEqual(second["source_error"]["http_status"], 407)
+        self.assertEqual((result["status"], result["omitted_page_hits"], result["results"]), ("error", [], []))
+        Path(second["cache_path"]).unlink()
+        self.cfg.web_cache_only = True
+        replay = self.make_retriever("replay.jsonl")
+        with patch.object(web, "_download") as download, self.assertRaises(web.CacheMissError):
+            replay.search("Ada", 2)
+        download.assert_not_called()
+        self.assertEqual(self.events("replay.jsonl")[-1]["omitted_page_hits"], [])
+
     def test_provider_failure_raises_and_is_not_cached_as_empty_success(self):
         with patch.object(self.retriever, "_provider_search", side_effect=RuntimeError("DO-NOT-LOG-SECRET")):
             with self.assertRaises(web.SearchError) as raised:
@@ -186,6 +252,39 @@ class TestWebRetriever(unittest.TestCase):
                 self.retriever.fetch(URL)
         self.assertEqual(self.events()[-1]["url"], URL)
 
+    def test_bare_page_download_oserror_records_only_structured_diagnostics(self):
+        private = "secret-host-and-filename"
+        failure = OSError(errno.ENETUNREACH, private, private)
+        failure.__cause__ = socket.gaierror(socket.EAI_AGAIN, private)
+        connection = Mock()
+        connection.request.side_effect = failure
+        with patch.object(web, "_addresses", return_value=["93.184.216.34"]), \
+                patch.object(web, "_connection", return_value=connection), self.assertRaises(web.FetchError):
+            self.retriever.fetch(URL)
+        event = self.events()[-1]
+        expected = {"type": "OSError", "os_errno": "ENETUNREACH", "cause_type": "gaierror"}
+        self.assertEqual(event["source_error"], expected)
+        self.assertEqual(json.loads(Path(event["cache_path"]).read_text())["data"]["error"], expected)
+        self.assertNotIn(private, "".join(p.read_text() for p in self.root.rglob("*") if p.is_file()))
+        with patch.object(web, "_download") as fetch, self.assertRaises(web.FetchError):
+            self.retriever.fetch(URL)
+        fetch.assert_not_called()
+        self.assertEqual(self.events()[-1]["source_error"], expected)
+
+    def test_oserror_without_known_errno_or_explicit_cause_stays_unclassified(self):
+        for i, failure in enumerate((OSError("private"), OSError(999999, "private"),
+                                     socket.gaierror(socket.EAI_NONAME, "private"), web.ssl.SSLError(1, "private"))):
+            failure.__context__ = PermissionError("private")
+            with self.subTest(kind=type(failure).__name__), patch.object(web, "_download", side_effect=failure), \
+                    self.assertRaises(web.FetchError):
+                self.retriever.fetch(f"{URL}/{i}")
+            self.assertEqual(self.events()[-1]["source_error"], {"type": type(failure).__name__})
+        with patch.object(web, "_download", return_value=page()), \
+                patch.object(web, "_extract", side_effect=OSError(errno.ENETUNREACH, "private")), \
+                self.assertRaises(web.FetchError):
+            self.retriever.fetch(URL)
+        self.assertEqual(self.events()[-1]["source_error"], {"type": "OSError"})
+
     def test_modified_cache_is_not_silently_accepted_or_refreshed(self):
         with patch.object(self.retriever, "_provider_search", return_value=self.results()):
             self.retriever.search_snippets("Ada", 1)
@@ -210,7 +309,7 @@ class TestWebRetriever(unittest.TestCase):
         self.assertEqual(kwargs["headers"]["X-Subscription-Token"], "ONLY-FOR-TEST-SECRET")
         self.assertFalse(kwargs["redirects"])
         self.assertEqual(docs[0].snippet, "Useful fact")
-        self.assertEqual(self.events()[0]["effective_k"], 20)
+        self.assertEqual(self.events()[-1]["effective_k"], 20)
         for p in self.root.rglob("*.json*"):
             self.assertNotIn("ONLY-FOR-TEST-SECRET", p.read_text())
 

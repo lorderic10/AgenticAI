@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import unittest
 from dataclasses import replace
@@ -11,7 +12,7 @@ from pathlib import Path
 from benchmarks import get_question
 from experiments.search_o1_api.ablation import (
     EvidenceMismatchError, EvidenceReplayRetriever, build_paired_inputs,
-    compare_evidence, evidence_step, load_evidence, write_ablation_comparison,
+    compare_evidence, evidence_step, historical_raw_prompt, load_evidence, write_ablation_comparison,
 )
 from experiments.search_o1_api.ablation_analysis import measure_paired_inputs
 from experiments.search_o1_api.client import FakeClient, Generation
@@ -19,7 +20,7 @@ from experiments.search_o1_api.config import RunConfig
 from experiments.search_o1_api.data import Document, build_question
 from experiments.search_o1_api.methods import run_search_o1, run_search_o1_raw
 from experiments.search_o1_api.prompting import BEGIN_SEARCH_QUERY, END_SEARCH_QUERY, PromptBuilder
-from experiments.search_o1_api.records import CallRecorder, write_json
+from experiments.search_o1_api.records import CallRecorder, sha256_text, write_json
 from experiments.search_o1_api.tests.test_agentic import FakeTokenizer
 from experiments.search_o1_api.records import RunPaths
 
@@ -98,6 +99,29 @@ class TestRefinerAblation(unittest.TestCase):
             cfg = RunConfig(dataset=dataset)
             cfg.apply_paper_defaults()
             self.assertEqual(cfg.for_method("search_o1"), cfg.for_method("search_o1_raw"))
+
+    def test_historical_pair_uses_exact_legacy_pool_prompt(self):
+        cfg = replace(self.cfg, dataset="hotpotqa", split="dev", retrieval_backend="pool")
+        question = build_question(get_question("hotpotqa", "dev_0"), cfg)
+        source = self.root / "baseline"
+        method = source / "search_o1"
+        method.mkdir(parents=True)
+        manifest = {"config": cfg.public_dict(), "methods": {"search_o1": {
+            "status": "finished", "answer": "yes"}}}
+        write_json(source / "manifest.json", manifest)
+        write_json(source / "record.json", question.record)
+        historical_user = self.builder.search_o1_user(question, cfg.max_search_limit, local_pool=False)
+        current_user = self.builder.search_o1_user(question, cfg.max_search_limit, local_pool=True)
+        self.assertNotEqual(historical_user, current_user)
+        prompt = self.builder.render_user(historical_user)
+        call = {"role": "main", "prompt": prompt, "prompt_sha256": sha256_text(prompt)}
+        (method / "calls.jsonl").write_text(json.dumps(call) + "\n")
+        self.assertEqual(historical_raw_prompt(source, question, self.builder, cfg), historical_user)
+        with self.assertRaisesRegex(ValueError, "different inference"):
+            historical_raw_prompt(source, question, self.builder, replace(cfg, top_k=9))
+        (method / "calls.jsonl").write_text(json.dumps({**call, "prompt": prompt + "extra"}))
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            historical_raw_prompt(source, question, self.builder, cfg)
 
     def test_query_divergence_is_not_treated_as_an_identical_evidence_pair(self):
         self.run_method(run_search_o1, [query(), generation("**Final Information**\nfact"), generation("\\boxed{B}")])
@@ -221,6 +245,21 @@ class TestRefinerAblation(unittest.TestCase):
         self.assertEqual(measurement["refiner_input_saved_tokens"], 10)
         self.assertEqual(measurement["refiner_output_saved_tokens"], 5)
         self.assertEqual(measurement["next_main_input_raw_local_tokens"], len(pair["raw_prompt"].split()))
+
+    def test_explicit_historical_ablation_reference_resolves_after_retirement(self):
+        runs = self.root / "_runs"
+        self.paths = RunPaths(runs, self.q.question_key, "offline")
+        self.paths.ensure()
+        self.run_pair()
+        source = self.paths.method_dir("search_o1")
+        before = build_paired_inputs(source)
+        target = runs / "_trash" / self.paths.run_dir.relative_to(runs)
+        target.parent.mkdir(parents=True)
+        shutil.move(self.paths.run_dir, target)
+        after = build_paired_inputs(source)
+        self.assertEqual(after["pairs"], before["pairs"])
+        replay = EvidenceReplayRetriever.from_method_dir(source, question=self.q)
+        self.assertEqual(len(replay.search("needed fact", 3)), 1)
 
     def test_evidence_order_is_part_of_exact_pairing(self):
         documents = Retriever().documents

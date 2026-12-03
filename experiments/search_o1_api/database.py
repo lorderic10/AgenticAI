@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .config import RunConfig
+from .archive_paths import is_archived, iter_manifests, resolve_artifact
 from .prompting import extract_answer, score_answer, split_thinking
 
 
@@ -41,7 +42,7 @@ def _hash(value: Any) -> str:
 
 def settings_profile(config: dict[str, Any] | RunConfig) -> dict[str, Any]:
     """Model/retrieval settings independent of selected methods and run paths."""
-    supplied = asdict(config) if isinstance(config, RunConfig) else dict(config)
+    supplied = config.public_dict() if isinstance(config, RunConfig) else dict(config)
     settings = {**asdict(RunConfig()), **supplied}
     replay = settings.pop("ablation_replay_from", None)
     cache = settings.get("web_cache_dir")
@@ -77,7 +78,8 @@ CREATE TABLE IF NOT EXISTS runs (
     task_type TEXT NOT NULL, question TEXT NOT NULL, model TEXT,
     profile_sha256 TEXT NOT NULL, sample_plan_sha256 TEXT,
     started_at TEXT, finished_at TEXT, source_path TEXT NOT NULL,
-    config_json TEXT NOT NULL, record_json TEXT NOT NULL, manifest_json TEXT NOT NULL
+    config_json TEXT NOT NULL, record_json TEXT NOT NULL, manifest_json TEXT NOT NULL,
+    archived INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS method_attempts (
     id TEXT PRIMARY KEY, run_uid TEXT NOT NULL REFERENCES runs(id),
@@ -114,7 +116,8 @@ CREATE TABLE IF NOT EXISTS import_sources (
     source_root TEXT NOT NULL, source_path TEXT NOT NULL
 );
 DROP VIEW IF EXISTS benchmark_results;
-CREATE VIEW benchmark_results AS
+DROP VIEW IF EXISTS benchmark_results_all;
+CREATE VIEW benchmark_results_all AS
 SELECT a.rowid AS id,a.id AS attempt_uid,a.run_uid,r.run_id,r.benchmark,r.benchmark AS dataset,r.split,r.qid,
        r.category,r.task_type,a.method,r.model,r.question,NULLIF(a.think,'') AS think,a.answer,a.status,
        a.valid_final,a.evaluated,a.input_tokens,a.output_tokens,a.total_tokens,a.calls,
@@ -123,7 +126,7 @@ SELECT a.rowid AS id,a.id AS attempt_uid,a.run_uid,r.run_id,r.benchmark,r.benchm
        r.profile_sha256 AS inherited_profile_sha256,r.sample_plan_sha256,r.config_json AS config,
        r.config_json AS run_config,a.method_budgets_json AS method_budgets,
        a.scores_json AS scores,a.reported_scores_json AS reported_scores,
-       r.source_path,r.record_json AS record,a.output_tokens AS outputtokens,
+       r.source_path,r.archived,r.record_json AS record,a.output_tokens AS outputtokens,
        COALESCE((SELECT json_group_array(json_object(
            'call_id',c.id,'role',c.role,'turn',c.turn,
            'source_path',c.source_path,'source_line',c.source_line))
@@ -132,7 +135,8 @@ SELECT a.rowid AS id,a.id AS attempt_uid,a.run_uid,r.run_id,r.benchmark,r.benchm
            'event_id',e.id,'source_path',e.source_path,'source_line',e.source_line))
            FROM tool_events e WHERE e.attempt_id=a.id),'[]') AS tool_events
 FROM method_attempts a JOIN runs r ON r.id=a.run_uid;
-PRAGMA user_version=2;
+CREATE VIEW benchmark_results AS SELECT * FROM benchmark_results_all WHERE archived=0;
+PRAGMA user_version=3;
 """
 
 
@@ -151,18 +155,21 @@ def connect_database(path: str | Path = DEFAULT_DATABASE) -> sqlite3.Connection:
 
 def _ensure_schema(connection: sqlite3.Connection) -> None:
     previous_version = connection.execute("PRAGMA user_version").fetchone()[0]
-    if previous_version not in (0, 1, 2):
+    if previous_version not in (0, 1, 2, 3):
         raise ValueError("Unsupported benchmark database schema version.")
-    if previous_version == 2:
+    if previous_version == 3:
         return
     nested = connection.in_transaction
     connection.execute("SAVEPOINT benchmark_schema" if nested else "BEGIN IMMEDIATE")
     try:
         # Recheck after taking the write lock in case another importer upgraded.
-        if connection.execute("PRAGMA user_version").fetchone()[0] != 2:
+        if connection.execute("PRAGMA user_version").fetchone()[0] != 3:
             columns = {row[1] for row in connection.execute("PRAGMA table_info(method_attempts)")}
             if columns and "config_verified" not in columns:
                 connection.execute("ALTER TABLE method_attempts ADD COLUMN config_verified INTEGER NOT NULL DEFAULT 1")
+            run_columns = {row[1] for row in connection.execute("PRAGMA table_info(runs)")}
+            if run_columns and "archived" not in run_columns:
+                connection.execute("ALTER TABLE runs ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
             for statement in _SCHEMA.split(";"):
                 if statement.strip():
                     connection.execute(statement)
@@ -310,9 +317,18 @@ def _usage(record):
     response = record.get("response") or {}
     usage = response.get("usage") or {}
     if usage:
-        p = int(usage.get("prompt_tokens", usage.get("input_tokens", 0)) or 0)
-        c = int(usage.get("completion_tokens", usage.get("output_tokens", 0)) or 0)
-        return p, c, int(usage.get("total_tokens", p + c) or p + c)
+        def count(value):
+            if isinstance(value, bool) or value is None:
+                return None
+            try:
+                number = int(value)
+            except (TypeError, ValueError, OverflowError):
+                return None
+            return number if number >= 0 and number == value else None
+        p = count(usage.get("prompt_tokens", usage.get("input_tokens")))
+        c = count(usage.get("completion_tokens", usage.get("output_tokens")))
+        total = count(usage.get("total_tokens"))
+        return p, c, total if total is not None else p + c if p is not None and c is not None else None
     tokens = record.get("tokens") or {}
     if response.get("error") or response.get("error_type") or not response.get("text"):
         return None, None, None
@@ -380,10 +396,9 @@ def _store_attempt(connection, root, run_uid, method, number, origin, result, gr
     successful = [row for _, row in group if not (row.get("response") or {}).get("error")
                   and ((row.get("response") or {}).get("usage") or (row.get("response") or {}).get("text"))]
     numbers = [_usage(row) for _, row in group]
-    known = [value for value in numbers if value[0] is not None]
-    if known:
-        totals = tuple(sum(value[i] or 0 for value in known) for i in range(3))
-        usage_status = "recorded" if len(known) == len(numbers) else "partial"
+    if any(value is not None for group in numbers for value in group):
+        totals = tuple(sum(known) if (known := [value[i] for value in numbers if value[i] is not None]) else None for i in range(3))
+        usage_status = "recorded" if all(value is not None for group in numbers for value in group) else "partial"
     elif origin == "manifest" and result.get("status") != "error" and result.get("calls", 0):
         totals = tuple(result.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
         usage_status = "manifest_only"
@@ -414,6 +429,12 @@ def _store_attempt(connection, root, run_uid, method, number, origin, result, gr
         output = str(response.get("text") or "")
         think, answer_part = _thinking(record)
         values = _usage(record)
+        usage = dict(response.get("usage") or {})
+        transport = response.get("attempts")
+        if isinstance(transport, int) and not isinstance(transport, bool) and transport > 0:
+            # Sparse index metadata avoids re-reading multi-megabyte prompt
+            # BLOBs merely to count transport replays in live token reports.
+            usage["__transport_attempts"] = transport
         _upsert(connection, "calls", {
             "id": _hash({"attempt": attempt_id, "sequence": sequence, "record": record}),
             "attempt_id": attempt_id, "sequence_no": sequence, "ts": record.get("ts"),
@@ -422,7 +443,7 @@ def _store_attempt(connection, root, run_uid, method, number, origin, result, gr
             "prompt": str(record.get("prompt") or ""), "output": output, "think": think,
             "answer_part": answer_part, "finish_reason": response.get("finish_reason"),
             "error_type": response.get("error_type"), "model": response.get("model"),
-            "usage_json": _json(response.get("usage") or {}), "raw_json": _json(record),
+            "usage_json": _json(usage), "raw_json": _json(record),
             "source_path": _relative(log_path, root), "source_line": line,
         })
     if origin == "manifest":
@@ -441,9 +462,10 @@ def _store_attempt(connection, root, run_uid, method, number, origin, result, gr
 def import_manifest(connection: sqlite3.Connection, manifest_path: str | Path,
                     runs_root: str | Path = DEFAULT_RUNS_ROOT) -> dict[str, Any]:
     """Import one finished manifest and log-only retries in one transaction."""
-    root, path = Path(runs_root).resolve(), Path(manifest_path).resolve()
+    root = Path(runs_root).resolve()
+    path = resolve_artifact(Path(manifest_path).resolve(), root)
     source = _relative(path, root)
-    if connection.execute("PRAGMA user_version").fetchone()[0] != 2:
+    if connection.execute("PRAGMA user_version").fetchone()[0] != 3:
         _ensure_schema(connection)
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(manifest, dict) or not isinstance(manifest.get("methods"), dict):
@@ -468,7 +490,8 @@ def import_manifest(connection: sqlite3.Connection, manifest_path: str | Path,
             "profile_sha256": profile_fingerprint(config),
             "sample_plan_sha256": (manifest.get("sample_plan") or {}).get("sha256"),
             "started_at": manifest.get("started_at"), "finished_at": manifest.get("finished_at"),
-            "source_path": source, "config_json": _json(config), "record_json": _json(question), "manifest_json": _json(manifest),
+            "source_path": source, "archived": int(is_archived(path)),
+            "config_json": _json(config), "record_json": _json(question), "manifest_json": _json(manifest),
         })
         methods = _historical_evaluations(question, manifest["methods"])
         if not manifest.get("partial"):
@@ -508,12 +531,12 @@ def _import_indexes(connection, root):
         for line, entry in _records(path):
             run_id, qid, dataset = entry.get("run_id"), entry.get("qid"), entry.get("dataset")
             matched = connection.execute(
-                "SELECT id FROM runs WHERE run_id=? AND qid=? AND (? IS NULL OR benchmark=?)",
+                "SELECT id,archived FROM runs WHERE run_id=? AND qid=? AND (? IS NULL OR benchmark=?)",
                 (run_id, qid, dataset, dataset),
             ).fetchone()
             _upsert(connection, "provenance_index_entries", {
                 "id": _hash({"source_name": path.name, "entry": entry}), "source_path": source,
-                "source_line": line, "artifact_status": "verified_manifest" if matched else "missing_artifacts",
+                "source_line": line, "artifact_status": ("archived_manifest" if matched[1] else "verified_manifest") if matched else "missing_artifacts",
                 "run_uid": matched[0] if matched else None, "entry_json": _json(entry),
             })
     connection.commit()
@@ -521,13 +544,16 @@ def _import_indexes(connection, root):
 
 def import_runs(connection: sqlite3.Connection, runs_root: str | Path = DEFAULT_RUNS_ROOT,
                 *, manifest_paths: Iterable[str | Path] | None = None) -> dict[str, Any]:
-    """Import all manifests, or just explicit paths after completed workers."""
+    """Catalog active and retired manifests, retaining stable IDs after moves.
+
+    ``benchmark_results`` exposes active results only; the historical
+    ``benchmark_results_all`` view includes retired attempts and their links.
+    """
     root = Path(runs_root).resolve()
     if not root.is_dir():
         raise ValueError(f"Run root does not exist: {root}")
-    ignored = {"_plans", "_batches", "_db", "_web_cache", "provenance"}
     paths = (sorted(Path(p).resolve() for p in manifest_paths) if manifest_paths is not None
-             else sorted(p for p in root.rglob("manifest.json") if not (set(p.relative_to(root).parts) & ignored)))
+             else list(iter_manifests(root, include_archived=True)))
     stats: dict[str, Any] = {"manifests": 0, "attempts": 0, "unchanged": 0, "skipped": 0, "warnings": []}
     for path in paths:
         try:
@@ -544,6 +570,8 @@ def import_runs(connection: sqlite3.Connection, runs_root: str | Path = DEFAULT_
     stats["database_runs"] = connection.execute("SELECT count(*) FROM runs").fetchone()[0]
     stats["database_attempts"] = connection.execute("SELECT count(*) FROM method_attempts").fetchone()[0]
     stats["database_calls"] = connection.execute("SELECT count(*) FROM calls").fetchone()[0]
+    stats["active_runs"] = connection.execute("SELECT count(*) FROM runs WHERE archived=0").fetchone()[0]
+    stats["archived_runs"] = connection.execute("SELECT count(*) FROM runs WHERE archived=1").fetchone()[0]
     return stats
 
 

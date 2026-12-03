@@ -7,11 +7,13 @@ import contextlib
 import hashlib
 import io
 import json
+import shutil
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
+from experiments.search_o1_api.batch import _attempt_counts, _attempted_methods
 from experiments.search_o1_api.config import RunConfig
 from experiments.search_o1_api.data import record_fingerprint
 from experiments.search_o1_api.database import connect_database, import_runs, profile_fingerprint
@@ -87,9 +89,9 @@ class BatchEvaluationTests(unittest.TestCase):
             log.write_text(json.dumps({"ts":start,"role":"main","turn":1,"response":response})+"\n")
         return path
 
-    def journal(self, qid, run_id, methods, *, status="finished", start="2026-11-27T12:01:00Z", manifest=None):
+    def journal(self, qid, run_id, methods, *, status="finished", start="2026-11-27T12:01:00Z", manifest=None, **extra):
         self.jobs.append({"qid":qid,"run_id":run_id,"methods":methods,"status":status,"started_at":start,
-            "manifest":str(manifest or self.runs/f"toyqa__test__{qid}"/run_id/"manifest.json")})
+            "manifest":str(manifest or self.runs/f"toyqa__test__{qid}"/run_id/"manifest.json"), **extra})
         (self.directory/"workers"/"toyqa__test.json").write_text(json.dumps({
             "dataset":"toyqa","split":"test","plan_sha256":self.frozen["sha256"],"attempts":self.jobs}))
 
@@ -100,6 +102,113 @@ class BatchEvaluationTests(unittest.TestCase):
     @staticmethod
     def primary(report, method, qid="test_0"):
         return next(r for r in report["first_attempts"] if r["method"]==method and r["qid"]==qid)
+
+    def interrupted(self, completed):
+        requested = ["direct", "std_rag", "agentic_rag", "search_o1"]
+        run_id = "series-001-a1"
+        path = self.manifest("test_0", run_id, dict.fromkeys(completed, "Paris"),
+                             config=dict(self.cfg, methods=requested))
+        folder = self.runs / "toyqa" / "test_0" / run_id
+        folder.parent.mkdir(parents=True)
+        path.parent.rename(folder)
+        (folder / "question.md").write_text(self.records[0]["question"])
+        path = folder / "manifest.json"
+        if completed:
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), partial=True)))
+        else:
+            path.unlink()
+        (folder / requested[len(completed)]).mkdir()
+        command = ["python", "-m", "experiments.search_o1_api", "run", "--dataset", "toyqa",
+                   "--split", "test", "--ids", "test_0", "--methods", ",".join(requested),
+                   "--run-id", run_id, "--out-root", str(self.runs), "--defer-index"]
+        self.journal("test_0", run_id, requested, status="interrupted", manifest=path, command=command)
+        return self.jobs[-1], folder
+
+    def test_interrupted_checkpoint_releases_unstarted_methods_and_preserves_first_scores(self):
+        job, _ = self.interrupted(["direct"])
+        later = self.manifest("test_0", "series-001-a2", {"std_rag": "Paris", "agentic_rag": "Paris"},
+                              start="2026-11-27T12:03:00Z")
+        self.journal("test_0", "series-001-a2", ["std_rag", "agentic_rag"], manifest=later,
+                     start="2026-11-27T12:03:00Z")
+        counts = _attempt_counts({"attempts": self.jobs}, self.runs)
+        self.assertEqual([counts["test_0", m] for m in job["methods"]], [1, 2, 1, 0])
+        journal_path = self.directory / "workers/toyqa__test.json"
+        original = journal_path.read_bytes()
+        report = self.evaluate()
+        self.assertEqual(self.primary(report, "direct")["raw"]["em"], 1)
+        self.assertEqual(self.primary(report, "std_rag")["outcome"], "execution_error")
+        self.assertEqual(self.primary(report, "agentic_rag")["run_id"], "series-001-a2")
+        self.assertEqual(self.primary(report, "search_o1")["outcome"], "not_run")
+        self.assertEqual(report["interrupted_selections"][0]["unstarted"], ["agentic_rag", "search_o1"])
+        self.assertEqual(journal_path.read_bytes(), original)
+
+    def test_returned_call_from_interruption_only_counts_as_partial_cost(self):
+        _, folder = self.interrupted(["direct", "std_rag"])
+        self.frozen["storage"] = {"runs_root": str(self.runs)}
+        (self.directory / "plan.json").write_text(json.dumps(self.frozen))
+        arm = folder / "agentic_rag"
+        prompt = self.records[0]["question"]
+        output = "<|begin_search_query|>city<|end_search_query|>"
+        response = {"id":"observed", "model":self.cfg["model"], "text":output, "finish_reason":"stop",
+                    "dropped_params":[], "usage":{"prompt_tokens":374,"completion_tokens":143,"total_tokens":517},
+                    "attempts":1}
+        call = {"role":"main","turn":1,"ts":"2026-11-27T12:01:02Z","qid":"test_0","method":"agentic_rag",
+                "prompt":prompt,"prompt_sha256":hashlib.sha256(prompt.encode()).hexdigest(),
+                "text_sha256":hashlib.sha256(output.encode()).hexdigest(),"response":response}
+        log = arm / "calls.jsonl"
+        log.write_text(json.dumps(call)+"\n")
+        (arm / "tool_events.jsonl").write_text(json.dumps({"turn":1,"tool":"search","request":"city","status":"ok"})+"\n")
+        report = self.evaluate()
+        row = self.primary(report, "agentic_rag")
+        self.assertEqual((row["usage_status"],row["outcome"]), ("partial_observed_provider_usage","execution_error"))
+        self.assertIsNone(row["answer"])
+        self.assertIsNone(row["raw"]["em"])
+        self.assertFalse(row["provider_usage_complete"])
+        self.assertEqual([row[k] for k in ("input_tokens","output_tokens","total_tokens")], [None]*3)
+        self.assertEqual(row["interrupted_call_proof"]["calls_sha256"], hashlib.sha256(log.read_bytes()).hexdigest())
+        self.assertEqual(row["interrupted_call_proof_sha256"], _json_hash(row["interrupted_call_proof"]))
+        self.assertEqual(row["role_usage"]["main"]["provider_input_tokens"], 374)
+        totals = report["token_summaries"]
+        group = lambda series: next(r for r in totals[series] if r["method"] == "agentic_rag")
+        self.assertEqual(group("all_new_attempts")["logged_calls"], 1)
+        self.assertEqual([group("all_new_attempts")["totals"][k]["sum"] for k in
+                          ("input_tokens","output_tokens","total_tokens")], [374,143,517])
+        for series in ("primary_first_attempts","selected_first_valid","new_first_attempts"):
+            self.assertIsNone(group(series)["totals"]["input_tokens"]["sum"])
+            self.assertIsNone(group(series)["roles"]["main"]["input_tokens"]["sum"])
+        self.assertEqual(group("all_new_attempts")["transport_replays_reported"], 0)
+        self.assertIn("includes 374 input and 143 output tokens from verified responses", render_report(report))
+        # A truncated/unverifiable line cannot contribute the counts in its predecessor.
+        with log.open("a") as out:
+            out.write("{")
+        unresolved = self.primary(self.evaluate(), "agentic_rag")
+        self.assertEqual(unresolved["usage_status"], "unavailable")
+
+    def test_first_arm_interruption_without_checkpoint_requires_consistent_evidence(self):
+        job, folder = self.interrupted([])
+        self.assertEqual(_attempted_methods(job, self.runs), ["direct"])
+        self.assertEqual(_attempted_methods(dict(job, command=job["command"][:-1]), self.runs), job["methods"])
+        self.assertEqual(_attempted_methods(dict(job, status="timeout"), self.runs), job["methods"])
+        (folder / "direct").rmdir()
+        self.assertEqual(_attempted_methods(job, self.runs), job["methods"])
+        (folder / "direct").mkdir()
+        (folder / "agentic_rag").mkdir()
+        self.assertEqual(_attempted_methods(job, self.runs), job["methods"])
+        (folder / "agentic_rag").rmdir()
+        (folder / "record.json").write_text(json.dumps(self.records[1]))
+        self.assertEqual(_attempted_methods(job, self.runs), job["methods"])
+
+    def test_inconsistent_partial_checkpoint_preserves_full_charge(self):
+        job, folder = self.interrupted(["direct", "std_rag"])
+        path = folder / "manifest.json"
+        saved = json.loads(path.read_text())
+        (folder / "agentic_rag").rmdir()
+        self.assertEqual(_attempted_methods(job, self.runs), ["direct", "std_rag", "agentic_rag"])
+        for change in (dict(partial=False), dict(methods={"std_rag": saved["methods"]["std_rag"]}),
+                       dict(methods=dict(reversed(saved["methods"].items()))), dict(run_id="unrelated")):
+            with self.subTest(change=tuple(change)):
+                path.write_text(json.dumps(dict(saved, **change)))
+                self.assertEqual(_attempted_methods(job, self.runs), job["methods"])
 
     def test_first_missing_and_infrastructure_attempts_not_replaced_by_retry_success(self):
         path = self.manifest("test_0","series-001-a1",{
@@ -124,6 +233,24 @@ class BatchEvaluationTests(unittest.TestCase):
         self.assertEqual(self.primary(report,"direct","test_2")["outcome"],"not_run")
         self.assertIn("Retry successes",render_report(report))
         self.assertEqual(report["quota_selection_not_used_for_accuracy"][0]["id"],"quota-chose-the-retry")
+
+    def test_archived_first_failure_retained_in_historical_journal_evaluation(self):
+        path = self.manifest("test_0", "series-001-a1", {
+            "direct": {"status": "error", "answer": "", "error": "RuntimeError: server"}})
+        self.journal("test_0", "series-001-a1", ["direct"], manifest=path)
+        retry = self.manifest("test_0", "series-001-a2", {"direct": "Paris"}, start="2026-11-27T12:02:00Z")
+        self.journal("test_0", "series-001-a2", ["direct"], manifest=retry, start="2026-11-27T12:02:00Z")
+        before = self.evaluate()
+        journal = self.directory / "workers/toyqa__test.json"
+        journal_bytes = journal.read_bytes()
+        target = self.runs / "_trash" / path.parent.relative_to(self.runs)
+        target.parent.mkdir(parents=True)
+        shutil.move(path.parent, target)
+        after = self.evaluate()
+        self.assertEqual(after["groups"], before["groups"])
+        self.assertEqual(self.primary(after, "direct")["outcome"], "execution_error")
+        self.assertEqual(sum(row["archived"] for row in after["attempts"]), 1)
+        self.assertEqual(journal.read_bytes(), journal_bytes)
 
     def test_prior_matching_attempts_separate_and_later_unrelated_runs_excluded(self):
         self.manifest("test_0","prior-first",{"direct":{"status":"missing_boxed","answer":""}},start="2026-11-27T10:00:00Z")

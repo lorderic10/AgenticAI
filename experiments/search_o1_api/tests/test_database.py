@@ -79,6 +79,22 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(stored["output"], r"\boxed{yes}")
         self.assertFalse(Path(stored["source_path"]).is_absolute())
 
+    def test_partial_provider_usage_retains_known_output_without_fabricated_input(self):
+        path, _ = make_run(self.root)
+        response = call()
+        response["response"]["usage"] = {"completion_tokens":9}
+        response["response"]["attempts"] = 3
+        write_calls(path.parent / "direct/calls.jsonl", [response])
+        import_manifest(self.connection, path, self.root)
+        row = self.rows()[0]
+        self.assertIsNone(row["input_tokens"])
+        self.assertEqual(row["output_tokens"], 9)
+        self.assertIsNone(row["total_tokens"])
+        self.assertEqual(row["usage_status"], "partial")
+        stored = self.connection.execute("SELECT usage_json,raw_json FROM calls").fetchone()
+        self.assertEqual(json.loads(stored["usage_json"])["__transport_attempts"], 3)
+        self.assertEqual(json.loads(stored["raw_json"]), response)
+
     def test_unchanged_import_skips_trace_reads_and_writes(self):
         path, _ = make_run(self.root)
         import_manifest(self.connection, path, self.root)
@@ -235,6 +251,7 @@ class DatabaseTests(unittest.TestCase):
         old = connect_database(database)
         self.connection.backup(old)
         old.execute("DROP VIEW benchmark_results")
+        old.execute("DROP VIEW benchmark_results_all")
         old.execute("ALTER TABLE method_attempts DROP COLUMN config_verified")
         old.execute("PRAGMA user_version=1")
         old.commit()
@@ -243,7 +260,7 @@ class DatabaseTests(unittest.TestCase):
         try:
             row = upgraded.execute("SELECT id,attempt_uid FROM benchmark_results").fetchone()
             self.assertEqual((row["id"], row["attempt_uid"]), before)
-            self.assertEqual(upgraded.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(upgraded.execute("PRAGMA user_version").fetchone()[0], 3)
             self.assertFalse(import_manifest(upgraded, path, self.root)["unchanged"])
             traces = []
             upgraded.set_trace_callback(traces.append)

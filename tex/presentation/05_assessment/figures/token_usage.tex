@@ -2,53 +2,34 @@
 \usepackage{lmodern}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-
 \begin{document}
 \begin{tikzpicture}
-  \definecolor{plotInput}{HTML}{5B6E96}
-  \definecolor{plotOutput}{HTML}{C68133}
-
-  % Mean of each method's per-question totals across 43 matched pool questions.
+  \definecolor{plotInput}{HTML}{526A96}
+  \definecolor{plotOutput}{HTML}{BB731F}
+  % Provider-reported first-attempt totals / 286 matched questions, rounded to whole tokens.
   \begin{axis}[
-    width=13.8cm,
-    height=3.3cm,
-    xbar stacked,
-    bar width=9pt,
-    xmin=0, xmax=9300,
-    ymin=0.5, ymax=4.65,
-    ytick={1,2,3,4},
-    yticklabels={Search-o1,Agentic RAG,Std RAG,Direct},
-    xtick={0,2000,4000,6000,8000},
-    xlabel={Mean tokens per question},
-    scaled x ticks=false,
-    axis lines=left,
-    tick align=outside,
-    ytick style={draw=none},
-    xmajorgrids,
-    grid style={black!14},
+    width=6.45cm, height=4.95cm, scale only axis,
+    ybar=1.1pt, bar width=9pt,
+    xmin=0.50, xmax=5.50, ymin=0, ymax=10400,
+    xtick={1,2,3,4,5},
+    xticklabels={Direct,{Std\\RAG},{Agentic\\RAG},{Search-o1\\refined},Raw},
+    xticklabel style={align=center,anchor=north,font=\sffamily\scriptsize},
+    ytick={0,2000,4000,6000,8000,10000}, yticklabels={0,2k,4k,6k,8k,10k},
+    scaled y ticks=false, axis lines=left, axis line style={black!50,-},
+    tick align=outside, tick style={draw=none}, ymajorgrids, grid style={black!13},
     font=\sffamily\scriptsize,
-    area legend,
-    legend columns=2,
-    legend style={draw=none, at={(1,1.02)}, anchor=south east},
+    nodes near coords={\pgfmathprintnumber[fixed,precision=0,1000 sep={\mathord{,}}]{\pgfplotspointmeta}},
+    every node near coord/.append style={font=\sffamily\tiny,inner sep=0.8pt,text=black},
+    area legend, legend columns=2,
+    legend style={draw=none,at={(0,1.04)},anchor=south west,inner sep=0pt,
+      /tikz/every even column/.append style={column sep=4pt}},
   ]
-    \addplot[
-      fill=plotInput,draw=none,
-      point meta=explicit symbolic,
-      nodes near coords={\pgfplotspointmeta},
-      every node near coord/.append style={text=white},
-    ] coordinates
-      {(60.512,4) [] (827.395,3) [827] (8024,2) [8,024] (4531.116,1) [4,531]};
-    \addplot[
-      fill=plotOutput,draw=none,
-      nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
-    ] coordinates
-      {(1301.791,4) (1057.023,3) (893.814,2) (1321.488,1)};
-    \legend{Input tokens,Output tokens}
-
-    \coordinate (directInput) at (axis cs:30.256,4);
+    \addplot[fill=plotInput,draw=none] coordinates {
+      (1,230) (2,6824) (3,8300) (4,9473) (5,8935)};
+    \addplot[fill=plotOutput,draw=none,
+      every node near coord/.append style={xshift=2.5pt}] coordinates {
+      (1,2993) (2,2247) (3,2420) (4,3014) (5,2311)};
+    \legend{Input,Output}
   \end{axis}
-  % Direct's input segment is too narrow for an interior label.
-  \draw[plotInput,thin] ([yshift=4.5pt]directInput) -- ++(2pt,2.5pt)
-    node[anchor=south west,inner sep=0.5pt,font=\sffamily\scriptsize]{61};
 \end{tikzpicture}
 \end{document}

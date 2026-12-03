@@ -1,0 +1,20 @@
+% In tex/tests erzeugt python3 diagramme.py die Grafiken aus ergebnisstand.json.
+% Den Datenstand mit python3 diagramme.py --bericht ../../tests/_evaluation/seminar_web_040.json
+% --hochlimit ../../tests/_batches/seminar_highlimit_032k aktualisieren (ein Befehl).
+% latexmk -pdf ergebnisse.tex erstellt die gemeinsame PDF.
+\documentclass{article}
+\usepackage[paperwidth=12in,paperheight=7.6in,margin=0pt]{geometry}
+\usepackage{pdfpages}
+\usepackage[hidelinks,pdfpagelayout=SinglePage,pdftitle={Search-o1: Trefferquoten und Tokenverbrauch}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\includepdf[pages=1,addtotoc={1,section,1,Trefferquoten der gemeinsamen Erstversuche,accuracy}]{accuracy_benchmarks.pdf}
+\includepdf[pages=1,addtotoc={1,section,1,Tokens je Methode,average}]{tokens_methoden.pdf}
+\includepdf[pages=1,addtotoc={1,section,1,Tokens je Benchmark,benchmarks}]{tokens_benchmarks.pdf}
+\includepdf[pages=1,addtotoc={1,section,1,Trefferquoten der 32K-Serie,highaccuracy}]{highlimit_32k.pdf}
+\includepdf[pages=2,addtotoc={2,section,1,Neue und rekonstruierte Tokens der 32K-Serie,hightokens}]{highlimit_32k.pdf}
+\includepdf[pages=3,addtotoc={3,section,1,Ergebnisse der fortgesetzten Modellantworten,continued}]{highlimit_32k.pdf}
+\includepdf[pages=2,addtotoc={2,section,1,Trefferquoten aller verfügbaren Endantworten,available}]{accuracy_benchmarks.pdf}
+\includepdf[pages=2,addtotoc={2,section,1,Tokens aller verfügbaren Endantworten,availabletokens}]{tokens_methoden.pdf}
+\includepdf[pages=3,addtotoc={3,section,1,Kumulierter gemeldeter Verbrauch,effort}]{tokens_methoden.pdf}
+\end{document}

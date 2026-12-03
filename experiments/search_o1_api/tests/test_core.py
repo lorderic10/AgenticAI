@@ -421,6 +421,7 @@ class TestRunner(unittest.TestCase):
                 gen("<think>need</think>\\n<|begin_search_query|>Laleli Mosque neighborhood"),
                 gen("<think>a</think>\\n**Final Information**\\nLaleli Mosque is in Fatih."),
                 gen("<think>done</think>\\n\\\\boxed{no}"),
+                gen(r"\boxed{no}"),
             ]
             args = build_parser().parse_args(
                 [
@@ -446,7 +447,7 @@ class TestRunner(unittest.TestCase):
             ), contextlib.redirect_stdout(io.StringIO()):
                 rc = run_cli(args)
             self.assertEqual(rc, 0)
-            root = Path(tmp) / "hotpotqa__dev__dev_3" / "itest"
+            root = Path(tmp) / "hotpotqa" / "dev_3" / "itest"
             self.assertTrue((root / "summary.md").exists())
             self.assertTrue((root / "question.md").exists())
             self.assertTrue((root / "pool.md").exists())
@@ -482,7 +483,7 @@ class TestRunner(unittest.TestCase):
             ), contextlib.redirect_stdout(io.StringIO()):
                 rc = run_cli(args)
             self.assertEqual(rc, 0)
-            root = Path(tmp) / "gpqa__diamond__diamond_0" / "itest"
+            root = Path(tmp) / "gpqa" / "diamond_0" / "itest"
             self.assertTrue((root / "direct" / "main_reasoner.md").exists())
             self.assertFalse((root / "std_rag").exists())
             self.assertFalse((root / "pool.md").exists())

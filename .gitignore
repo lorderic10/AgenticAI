@@ -332,6 +332,7 @@ TSWLatexianTemp*
 
 
 .notes
+/tex/transcript/
 # Local API credentials (never commit)
 .env
 

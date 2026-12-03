@@ -18,7 +18,7 @@ from experiments.search_o1_api.data import Document
 from experiments.search_o1_api.runner import build_parser, run as run_cli
 
 
-METHODS = ["direct", "std_rag", "agentic_rag", "search_o1"]
+METHODS = ["direct", "std_rag", "agentic_rag", "search_o1", "search_o1_raw"]
 URL = "https://example.org/offline-reference"
 EVIDENCE = "The offline reference supplies the requested scientific evidence."
 
@@ -116,7 +116,7 @@ class TestWebRunner(unittest.TestCase):
         return build_parser().parse_args([*argv, *extra])
 
     def _run_dir(self, run_id):
-        return self.out_root / "gpqa__diamond__diamond_0" / run_id
+        return self.out_root / "gpqa" / "diamond_0" / run_id
 
     def _run(self, run_id, extra=(), responses=(), *, dry_run=False):
         client = FakeClient(list(responses))
@@ -154,6 +154,8 @@ class TestWebRunner(unittest.TestCase):
             generation("<|begin_search_query|>scientific reference<|end_search_query|>"),
             generation(f"**Final Information**\n{EVIDENCE}"),
             generation(r"\boxed{B}"),
+            generation("<|begin_search_query|>scientific reference<|end_search_query|>"),
+            generation(r"\boxed{B}"),
         ]
         manifest, client, factory, web_factory, retrievers = self._run(
             "web-full",
@@ -173,8 +175,8 @@ class TestWebRunner(unittest.TestCase):
                 self.assertEqual(result["answer"], "B")
                 self.assertTrue(result["evaluated"])
                 self.assertEqual(result["em"], 1.0)
-        self.assertEqual([manifest["methods"][m]["calls"] for m in METHODS], [1, 1, 3, 3])
-        self.assertEqual(len(client.calls), 8)
+        self.assertEqual([manifest["methods"][m]["calls"] for m in METHODS], [1, 1, 3, 3, 2])
+        self.assertEqual(len(client.calls), 10)
         self.assertFalse(client.responses)
         self.assertNotIn(EVIDENCE, client.calls[0]["prompt"])
         self.assertIn(EVIDENCE, client.calls[1]["prompt"])
@@ -183,10 +185,10 @@ class TestWebRunner(unittest.TestCase):
         self.assertIn(EVIDENCE, client.calls[4]["prompt"])
         factory.assert_called_once()
         web_factory.validate_config.assert_called_once()
-        self.assertEqual(web_factory.call_count, 3)
+        self.assertEqual(web_factory.call_count, 4)
         by_method = {retriever.log_path.parent.name: retriever for retriever in retrievers}
         self.assertEqual(set(by_method), set(METHODS) - {"direct"})
-        self.assertEqual(len({id(retriever) for retriever in retrievers}), 3)
+        self.assertEqual(len({id(retriever) for retriever in retrievers}), 4)
         self.assertEqual(len(by_method["std_rag"].search_calls), 1)
         self.assertEqual(len(by_method["agentic_rag"].snippet_calls), 1)
         self.assertEqual(by_method["agentic_rag"].fetch_calls, [URL])
@@ -252,7 +254,7 @@ class TestWebRunner(unittest.TestCase):
         factory.assert_not_called()
         web_factory.validate_config.assert_not_called()
         self.assertFalse(client.calls)
-        self.assertEqual(web_factory.call_count, 3)
+        self.assertEqual(web_factory.call_count, 4)
         for retriever in retrievers:
             self.assertFalse(retriever.search_calls)
             self.assertFalse(retriever.snippet_calls)

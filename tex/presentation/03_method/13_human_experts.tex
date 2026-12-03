@@ -28,18 +28,26 @@
   \end{columns}
 
   \medskip
-  \textbf{Model variants on the same split}\enspace QwQ-32B-Preview\par
-  \smallskip
-  \footnotesize
-  \begin{tabularx}{\textwidth}{@{}l X@{}}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Method} & \textbf{Evidence available to the model}\\
+    \textbf{Model} & \textbf{Model type} & \textbf{Role in the evaluation}\\
     \midrule
-    Direct Reasoning & Internal model knowledge\\
-    Standard RAG & Top 10 documents for the original question, provided up front\\
-    Search-o1 & On-demand web search plus a separate QwQ refinement call\\
+    \textbf{QwQ-32B-Preview} & Reasoning
+      & Main model and \textbf{only model compared with human experts}\\
+    \addlinespace[0.35ex]
+    Sky-T1-32B-Preview & Reasoning
+      & \multirow[t]{2}{=}{Alternative models on GPQA Diamond, MATH500, AIME24 and LiveCodeBench}\\
+    DeepSeek-R1-Distill-Qwen-32B & Distilled reasoning & \\
+    \addlinespace[0.35ex]
+    Qwen2.5-32B-Instruct & General-purpose & Baseline with and without retrieval\\
+    Qwen2.5-Coder-32B-Instruct & Code-specialized & Direct reasoning baseline\\
+    Qwen2.5-72B-Instruct, Llama~3.3-70B & Larger instruction models & Direct reasoning baselines\\
     \bottomrule
   \end{tabularx}
+
 
   \medskip
   \src{\href{https://arxiv.org/abs/2311.12022v1}{Rein et al., GPQA preprint}.

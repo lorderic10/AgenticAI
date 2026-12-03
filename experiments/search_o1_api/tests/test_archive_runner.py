@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from experiments.search_o1_api.client import FakeClient, Generation
+from experiments.search_o1_api.archive_paths import iter_manifests
 from experiments.search_o1_api.runner import build_parser, main
 from experiments.search_o1_api.sample import build_sample_plan, write_sample_plan
 
@@ -46,7 +47,7 @@ class ArchiveRunnerTests(unittest.TestCase):
         self.assertEqual(parser.parse_args(["run"]).out_root, "tests/_runs")
         self.assertEqual(parser.parse_args(["probe"]).out_root, "tests")
         self.assertEqual(self.run_direct(["--db", str(self.db)]), 0)
-        first = next(self.archive.glob("*/*/manifest.json"))
+        first = next(iter_manifests(self.archive))
         first_hash = first.read_bytes()
         self.assertEqual(self.run_direct(["--db", str(self.db), "--force"]), 0)
         self.assertEqual(first.read_bytes(), first_hash)
@@ -66,7 +67,7 @@ class ArchiveRunnerTests(unittest.TestCase):
         qid = plan["benchmarks"][0]["ids"][0]
         args = ["--sample-plan", str(path), "--batch-plan-member", "--defer-index", "--retrieval-backend", "pool"]
         self.assertEqual(self.run_direct(args, qid), 0)
-        manifests = list(self.archive.glob("*/*/manifest.json"))
+        manifests = list(iter_manifests(self.archive))
         self.assertEqual(len(manifests), 1)
         self.assertEqual(json.loads(manifests[0].read_text())["sample_plan"]["sha256"], plan["sha256"])
         self.assertFalse((self.archive / "runs.jsonl").exists())
@@ -74,11 +75,36 @@ class ArchiveRunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "outside the frozen sample"):
             self.run_direct(args, "not-in-plan")
 
+    def test_single_repair_keeps_plan_hash_and_indexes_without_batch(self):
+        plan = build_sample_plan(datasets=["hotpotqa"], quota=1, exclude_seen=False)
+        path = self.root / "plan.json"
+        write_sample_plan(plan, path)
+        qid = plan["benchmarks"][0]["ids"][0]
+        flags = ["--plan-member", "--sample-plan", str(path), "--db", str(self.db), "--retrieval-backend", "pool"]
+        self.assertEqual(self.run_direct(flags, qid), 0)
+        with sqlite3.connect(self.db) as db:
+            row = db.execute("SELECT qid, sample_plan_sha256, method FROM benchmark_results").fetchone()
+        self.assertEqual(row, (qid, plan["sha256"], "direct"))
+        with self.assertRaisesRegex(SystemExit, "outside the frozen sample"):
+            self.run_direct(flags, "outside")
+
+    def test_retired_run_name_cannot_shadow_its_historical_reference(self):
+        self.assertEqual(self.run_direct([]), 0)
+        first = next(iter_manifests(self.archive)).parent
+        retired = self.archive / "_trash" / first.relative_to(self.archive)
+        retired.parent.mkdir(parents=True)
+        first.rename(retired)
+        with self.assertRaisesRegex(SystemExit, "already exists"):
+            self.run_direct([])
+        self.assertEqual(self.run_direct(["--force"]), 0)
+        self.assertTrue((first.with_name(first.name + "__retry_2") / "manifest.json").is_file())
+        self.assertTrue((retired / "manifest.json").is_file())
+
     def test_completed_method_survives_interrupted_worker(self):
         with patch("experiments.search_o1_api.runner.run_std_rag", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_direct(["--defer-index", "--methods", "direct,std_rag"])
-        manifest = json.loads(next(self.archive.glob("*/*/manifest.json")).read_text())
+        manifest = json.loads(next(iter_manifests(self.archive)).read_text())
         self.assertTrue(manifest["partial"])
         self.assertEqual(list(manifest["methods"]), ["direct"])
         self.assertEqual(manifest["methods"]["direct"]["answer"], "No")

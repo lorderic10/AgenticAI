@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .client import Generation, usage_numbers
+from .archive_paths import path_from_question_key
 
 
 def utc_now() -> str:
@@ -30,7 +31,7 @@ class RunPaths:
 
     @property
     def run_dir(self) -> Path:
-        return self.out_root / self.question_key / self.run_id
+        return self.out_root / path_from_question_key(self.question_key) / self.run_id
 
     def method_dir(self, method: str) -> Path:
         return self.run_dir / method
@@ -116,6 +117,10 @@ class CallRecorder:
         }
         if extra:
             record["extra"] = extra
+        if getattr(generation, "transport_events", None):
+            record["response"]["transport_events"] = generation.transport_events
+        if getattr(generation, "transport_elapsed_s", None) is not None:
+            record["response"]["transport_elapsed_s"] = generation.transport_elapsed_s
         append_jsonl(self.path, record)
 
     def record_error(
@@ -129,25 +134,28 @@ class CallRecorder:
         stop: list[str] | None,
         error: str,
         error_type: str,
+        transport: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
-        append_jsonl(
-            self.path,
-            {
-                "ts": utc_now(),
-                "qid": qid,
-                "method": method,
-                "role": role,
-                "turn": turn,
-                "prompt": prompt,
-                "prompt_sha256": sha256_text(prompt),
-                "stop": stop,
-                "response": {
-                    "error": error,
-                    "error_type": error_type,
-                },
-                "tokens": {"prompt": 0, "completion": 0, "total": 0},
-            },
-        )
+        record = {
+            "ts": utc_now(),
+            "qid": qid,
+            "method": method,
+            "role": role,
+            "turn": turn,
+            "prompt": prompt,
+            "prompt_sha256": sha256_text(prompt),
+            "stop": stop,
+            "response": {"error": error, "error_type": error_type},
+            "tokens": {"prompt": 0, "completion": 0, "total": 0},
+        }
+        if extra:
+            record["extra"] = extra
+        if transport:
+            record["response"].update(attempts=transport["attempts"], transport_events=transport["events"],
+                                       transport_elapsed_s=transport["elapsed_s"])
+            record["tokens"] = {"prompt": None, "completion": None, "total": None}
+        append_jsonl(self.path, record)
 
 
 def sum_usage(records: Iterable[dict[str, Any]]) -> dict[str, int]:

@@ -20,10 +20,12 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from benchmarks import list_benchmarks, load_questions
+from .archive_paths import artifact_candidates
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 METHODS = ("direct", "std_rag", "agentic_rag", "search_o1")
+EXTENDED_METHODS = METHODS + ("search_o1_raw",)
 SCHEMA_VERSION = 1
 Key = tuple[str, str, str]
 
@@ -55,7 +57,7 @@ def resolve_provenance_path(
     """Resolve a saved artifact without changing its frozen path or checksum.
 
     Relative paths are repository-relative. The old and new run layouts are
-    aliases; immutable index snapshots live under
+    aliases, including retired runs below ``tests/_runs/_trash``; immutable index snapshots live under
     ``tests/_plans/provenance/<snapshot>/``. With ``expected_sha256``, only a
     byte-identical artifact is accepted, even when an active index now exists
     at a candidate path. No files or frozen plan fields are changed.
@@ -64,6 +66,14 @@ def resolve_provenance_path(
     saved = Path(path).expanduser()
     original = saved if saved.is_absolute() else root / saved
     candidates = [original]
+    if expected_sha256 is not None:
+        candidates.append(root / "tests" / "_plans" / "provenance" / "sha256" / expected_sha256)
+    # Also support explicitly supplied archives outside this checkout, such
+    # as a copied historical cohort or a temporary offline verification root.
+    if "_runs" in original.parts:
+        index = original.parts.index("_runs")
+        runs_root = Path(*original.parts[:index + 1])
+        candidates.extend(artifact_candidates(original, runs_root))
     try:
         relative = original.relative_to(root)
     except ValueError:
@@ -76,6 +86,13 @@ def resolve_provenance_path(
             candidates.append(root / "tests" / "_runs" / Path(*parts[1:]))
         if len(parts) == 2 and parts[1] in {"runs.jsonl", "index.md"}:
             candidates.extend(sorted((root / "tests" / "_plans" / "provenance").glob(f"*/{parts[1]}")))
+        if expected_sha256 is not None and len(parts) == 3 and parts[1] == "_evaluation":
+            candidates.extend(sorted((root / "tests" / "_plans" / "provenance").glob(f"*/{parts[2]}")))
+        # Keep frozen plan and journal fields byte-identical after retirement.
+        # Explicit historical references may resolve into _trash, while active
+        # manifest scans deliberately exclude that directory.
+        for candidate in list(candidates):
+            candidates.extend(artifact_candidates(candidate, root / "tests" / "_runs"))
     existing = []
     for candidate in dict.fromkeys(candidates):
         if not candidate.exists():
@@ -109,6 +126,30 @@ def audit_sample_provenance(
             failures.append({"path": source["path"], "error": str(exc)})
     return {"plan_id": plan["plan_id"], "verified_count": len(artifacts),
             "artifacts": artifacts, "failures": failures}
+
+
+def snapshot_mutable_history(plan: dict, *, repo_root: str | Path | None = None) -> int:
+    """Preserve mutable index/report/note bytes without changing a frozen plan."""
+    root = Path(repo_root).resolve() if repo_root is not None else REPO_ROOT
+    copied = 0
+    for source in plan["history"]["sources"]:
+        saved = Path(source["path"])
+        if not (saved.name in {"index.md", "runs.jsonl"} or "_evaluation" in saved.parts or ".notes" in saved.parts):
+            continue
+        original = resolve_provenance_path(saved,expected_sha256=source["sha256"],repo_root=root)
+        target = root/"tests"/"_plans"/"provenance"/"sha256"/source["sha256"]
+        target.parent.mkdir(parents=True,exist_ok=True)
+        if target.exists():
+            if _file_hash(target) != source["sha256"]:
+                raise ValueError("Immutable provenance snapshot checksum mismatch")
+        else:
+            data = original.read_bytes()
+            if hashlib.sha256(data).hexdigest() != source["sha256"]:
+                raise ValueError("History source changed while its snapshot was being frozen")
+            with target.open("xb") as handle:
+                handle.write(data)
+            copied += 1
+    return copied
 
 
 def _stem(text: str) -> str:
@@ -195,6 +236,18 @@ class _Inventory:
         return self.expand(found)
 
     def path_identity(self, path: Path) -> set[Key]:
+        # Current layout is _runs/[ _trash/ ]/dataset/split_id/run/artifact.
+        for dataset_name, question_name in zip(path.parts, path.parts[1:]):
+            dataset = self.dataset(dataset_name)
+            if not dataset:
+                continue
+            for split in self.catalog[dataset]["splits"]:
+                if question_name.startswith(split + "_"):
+                    found = self.resolve(dataset, split, question_name)
+                    if not found:
+                        found = self.resolve(dataset, split, question_name[len(split) + 1:])
+                    if found:
+                        return found
         for part in reversed(path.parts):
             pieces = part.split("__", 2)
             if len(pieces) == 3 and self.dataset(pieces[0]):
@@ -439,23 +492,184 @@ def build_sample_plan(
     return plan
 
 
+def build_extended_sample_plan(
+    parent_path: str | Path, *, quota: int = 40, seed: int = 20261201,
+    quotas: Mapping[str, int] | None = None, safety_review: str | Path | None = None,
+    rejected: Iterable[str] = (), exclude_roots: Iterable[str | Path] | None = None,
+    root: str | Path | None = None,
+) -> dict:
+    """Extend a cohort before inference: parent, exposed IDs, stratified new IDs.
+
+    Without a SHA-bound safety review this returns a non-runnable draft for
+    local screening. An approved review must cover every finally selected
+    record. Selection never inspects answers, scores or method outcomes.
+    """
+    _nonnegative(quota, "quota")
+    _nonnegative(seed, "seed")
+    parent = load_sample_plan(parent_path, root=root)
+    inventory = _Inventory(root)
+    catalog_sha = _file_hash(inventory.root / "catalog.json")
+    roots = list(exclude_roots) if exclude_roots is not None else [REPO_ROOT / "tests"]
+    seen, sources, warnings = _history(inventory, roots, False)
+    # A frozen exposure audit remains evidence even when active indexes have
+    # since been rebuilt or older ambiguous aliases no longer occur in logs.
+    seen.update(tuple(key) for key in parent["history"]["seen"] if tuple(key) in inventory.records)
+    rejected_keys = {tuple(value.split(":", 2)) for value in rejected}
+    review, allowed = None, None
+    if safety_review is not None:
+        review = json.loads(Path(safety_review).read_text(encoding="utf-8"))
+        if (review.get("schema_version") != 1 or review.get("status") != "approved"
+                or review.get("catalog_sha256") != catalog_sha):
+            raise ValueError("Safety review must approve this exact benchmark catalog")
+        allowed = set()
+        for item in review["approved"]:
+            key = item["dataset"], item["split"], item["id"]
+            if key in allowed or key not in inventory.records or item["record_sha256"] != _hash(inventory.records[key]):
+                raise ValueError("Duplicate, unknown or changed safety-approved question")
+            allowed.add(key)
+        rejected_keys.update((item["dataset"], item["split"], item["id"]) for item in review.get("rejected", []))
+        if allowed & rejected_keys:
+            raise ValueError("Safety review both approves and rejects a question")
+    if any(key not in inventory.records for key in rejected_keys):
+        raise ValueError("Unknown content exclusion")
+    quota_map = dict(quotas or {})
+    for value in quota_map.values():
+        _nonnegative(value, "quota override")
+    if set(quota_map) - {entry["dataset"] for entry in parent["benchmarks"]}:
+        raise ValueError("Unknown extended-cohort quota override")
+    entries, retained = [], []
+    for old in parent["benchmarks"]:
+        dataset, split = old["dataset"], old["split"]
+        if allowed is not None and any((dataset, split, qid) not in allowed | rejected_keys for qid in old["ids"]):
+            raise ValueError("Every parent question needs an explicit content approval or exclusion")
+        requested = quota_map.get(dataset, quota)
+        population = {key: record for key, record in inventory.records.items() if key[:2] == (dataset, split)}
+        permitted = {key: record for key, record in population.items()
+                     if key not in rejected_keys and (allowed is None or key in allowed)}
+        if requested > len(permitted):
+            raise ValueError(f"{dataset}/{split}: quota {requested} exceeds {len(permitted)} approved candidates")
+        fields = ["subject"] if dataset in {"gpqa", "math500"} else ["difficulty"] if dataset == "livecodebench" else []
+        selected, tier = [], {}
+        for qid in old["ids"]:
+            key = dataset, split, qid
+            if key in permitted:
+                if len(selected) >= requested:
+                    raise ValueError("Target quota would silently drop a permitted parent question")
+                selected.append(key)
+                tier[key] = "parent"
+        parent_keys = set(selected)
+        exposed = sorted((key for key in permitted if key in seen and key not in parent_keys),
+                         key=lambda key: (_hash([seed, *key]), key))
+        for key in exposed[:max(0, requested-len(selected))]:
+            selected.append(key)
+            tier[key] = "previously_exposed"
+        population_strata = defaultdict(int)
+        for key, record in population.items():
+            population_strata[_stratum(record, fields)] += 1
+        targets = _allocation(population_strata, requested)
+        counts = defaultdict(int)
+        for key in selected:
+            counts[_stratum(population[key], fields)] += 1
+        remaining = defaultdict(list)
+        for key, record in permitted.items():
+            if key not in tier:
+                remaining[_stratum(record, fields)].append(key)
+        for label in remaining:
+            remaining[label].sort(key=lambda key: (_hash([seed, *key]), key))
+        while len(selected) < requested:
+            labels = [label for label, keys in remaining.items() if keys]
+            label = min(labels, key=lambda value: (-(targets.get(value, 0)-counts[value]), value))
+            key = remaining[label].pop(0)
+            selected.append(key)
+            tier[key] = "new_stratified"
+            counts[label] += 1
+        audit = []
+        for label in sorted(population_strata):
+            ids = [key[2] for key in selected if _stratum(population[key], fields) == label]
+            audit.append({"values":json.loads(label), "population_count":population_strata[label],
+                          "target_quota":targets[label], "quota":len(ids), "ids":ids})
+        descriptor = inventory.catalog[dataset]["splits"][split]
+        questions = [{"id":key[2], "source_id":(population[key].get("source") or {}).get("id"),
+            "question_sha256":_question_hash(population[key]["question"]), "record_sha256":_hash(population[key]),
+            "has_documents":bool(population[key].get("documents")),
+            "retrieval_pool":(population[key].get("metadata") or {}).get("retrieval_pool", "none"),
+            "selection_tier":tier[key]} for key in selected]
+        retained.extend({"dataset":dataset,"split":split,"id":item["id"],"record_sha256":item["record_sha256"]}
+                        for item in questions if item["selection_tier"] == "parent")
+        entries.append({"dataset":dataset, "split":split, "requested_quota":requested,
+            "population_count":len(population), "eligible_count":len(permitted),
+            "excluded_count":sum(key in rejected_keys for key in population),
+            "selected_count":len(selected), "shortfall":0, "file":descriptor["file"],
+            "file_sha256":descriptor["sha256"], "stratify_by":fields, "strata":audit,
+            "ids":[key[2] for key in selected], "questions":questions})
+    plan = {"schema_version":2, "seed":seed, "default_quota":quota, "catalog_sha256":catalog_sha,
+        "selection":{"algorithm":"parent-then-exposed-then-stratum-deficit-hash-v2", "stratify":"auto",
+                     "without_replacement":True, "outcome_filters":False,
+                     "representativeness":"Purposive retention of parent and earlier exposures, followed by deficit-balanced random supplementation; not a new simple random sample."},
+        "scope":{**parent["scope"], "methods":list(EXTENDED_METHODS)},
+        "history":{"exclude_seen":False, "roots":[_display(Path(p)) for p in roots],
+                   "policy":"Parent IDs first, then prior exposure without outcome filters, then stratified supplementation; archived exposures remain seen.",
+                   "sources":sources, "warnings":warnings, "seen":[list(key) for key in sorted(seen)],
+                   "explicit_exclusions":[list(key) for key in sorted(rejected_keys)]},
+        "lineage":{"source_plans":[{"file":_display(Path(parent_path)),"plan_id":parent["plan_id"],
+                     "sha256":parent["sha256"],"retained":retained}],
+                   "reuse_rule":"Same selected record SHA and source-plan SHA; reuse also requires exact method/settings profile compatibility and active artifacts."},
+        "safety_review":{"status":"approved" if review else "pending",
+                         "file":_display(Path(safety_review)) if safety_review is not None else None,
+                         "file_sha256":_file_hash(Path(safety_review)) if safety_review is not None else None},
+        "benchmarks":entries}
+    plan["sha256"] = _hash(plan)
+    plan["plan_id"] = "sample_"+plan["sha256"][:16]
+    return plan
+
+
+def compatible_source_plan_shas(plan: dict, dataset: str, split: str, qid: str,
+                                record_sha256: str | None = None) -> list[str]:
+    """Allowed sample identities for one immutable record; profiles remain separate."""
+    items = [q for entry in plan["benchmarks"] if (entry["dataset"],entry["split"]) == (dataset,split)
+             for q in entry["questions"] if q["id"] == qid]
+    if len(items) != 1 or (record_sha256 is not None and items[0]["record_sha256"] != record_sha256):
+        raise ValueError("Question/version is not part of this sample plan")
+    digest = items[0]["record_sha256"]
+    result = [plan["sha256"]]
+    for source in plan.get("lineage",{}).get("source_plans",[]):
+        if any((item["dataset"],item["split"],item["id"],item["record_sha256"]) ==
+               (dataset,split,qid,digest) for item in source["retained"]):
+            result.append(source["sha256"])
+    return list(dict.fromkeys(result))
+
+
 def load_sample_plan(path: str | Path, *, root: str | Path | None = None) -> dict:
     """Validate a frozen plan; do not rescan subsequently growing run history."""
     plan = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(plan, dict) or plan.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(plan, dict) or plan.get("schema_version") not in {SCHEMA_VERSION, 2}:
         raise ValueError("Unsupported sample plan schema")
     payload = {key: value for key, value in plan.items() if key not in {"sha256", "plan_id"}}
     digest = _hash(payload)
     if plan.get("sha256") != digest or plan.get("plan_id") != "sample_" + digest[:16]:
         raise ValueError("Sample plan hash/ID mismatch")
-    if plan.get("scope") != {"primary_retrieval_backend": "web", "methods": list(METHODS),
+    version = plan["schema_version"]
+    if plan.get("scope") != {"primary_retrieval_backend": "web", "methods": list(EXTENDED_METHODS if version == 2 else METHODS),
                              "same_ids_for_every_method": True,
                              "pool_analysis": "Separate analysis on selected questions with provided documents; keep gold_support_only distinct."}:
         raise ValueError("Unsupported sample plan method/backend scope")
     inventory = _Inventory(root)
     if plan.get("catalog_sha256") != _file_hash(inventory.root / "catalog.json"):
         raise ValueError("Sample plan benchmark catalog hash mismatch")
-    forbidden = {tuple(key) for key in plan["history"]["seen"] + plan["history"]["explicit_exclusions"]}
+    forbidden = {tuple(key) for key in (plan["history"]["seen"] if version == 1 else []) + plan["history"]["explicit_exclusions"]}
+    if version == 2:
+        safety = plan["safety_review"]
+        if safety.get("status") != "approved" or not safety.get("file"):
+            raise ValueError("Extended sample is not content-approved for inference")
+        reviewed = resolve_provenance_path(safety["file"], expected_sha256=safety["file_sha256"])
+        review = json.loads(reviewed.read_text(encoding="utf-8"))
+        if (review.get("schema_version") != 1 or review.get("status") != "approved"
+                or review.get("catalog_sha256") != plan["catalog_sha256"]):
+            raise ValueError("Safety review does not approve this benchmark catalog")
+        approvals = {(q["dataset"],q["split"],q["id"]):q["record_sha256"] for q in review["approved"]}
+        denied = {(q["dataset"],q["split"],q["id"]) for q in review.get("rejected", [])}
+        if len(approvals) != len(review["approved"]) or approvals.keys() & denied:
+            raise ValueError("Safety review has duplicate or contradictory approvals")
     groups = set()
     for entry in plan["benchmarks"]:
         group = entry["dataset"], entry["split"]
@@ -480,6 +694,19 @@ def load_sample_plan(path: str | Path, *, root: str | Path | None = None) -> dic
                 raise ValueError(f"Invalid or excluded sample plan question: {key}")
             if item["record_sha256"] != _hash(record) or item["question_sha256"] != _question_hash(record["question"]):
                 raise ValueError(f"Sample plan question hash mismatch: {key}")
+            if version == 2 and approvals.get(key) != item["record_sha256"]:
+                raise ValueError(f"Selected question lacks an exact safety approval: {key}")
+    if version == 2:
+        current = {(e["dataset"],e["split"],q["id"]):q["record_sha256"] for e in plan["benchmarks"] for q in e["questions"]}
+        for source in plan["lineage"]["source_plans"]:
+            old = load_sample_plan(resolve_provenance_path(source["file"]), root=root)
+            if (old["plan_id"],old["sha256"]) != (source["plan_id"],source["sha256"]):
+                raise ValueError("Source sample lineage identity mismatch")
+            old_records = {(e["dataset"],e["split"],q["id"]):q["record_sha256"] for e in old["benchmarks"] for q in e["questions"]}
+            for item in source["retained"]:
+                key = item["dataset"],item["split"],item["id"]
+                if old_records.get(key) != item["record_sha256"] or current.get(key) != item["record_sha256"]:
+                    raise ValueError("Lineage attempts to reuse a different question/version")
     return plan
 
 
@@ -528,6 +755,15 @@ def main(argv: list[str] | None = None) -> int:
     create.add_argument("--allow-shortfall", action="store_true", help="Record deficits instead of rejecting an insufficient pool")
     create.add_argument("--allow-invalid-history", action="store_true", help="Record unreadable legacy artifacts as warnings")
     create.add_argument("--root", type=Path, help="Benchmark catalog root")
+    extend = commands.add_parser("extend", help="Freeze a reviewed five-method extension of an existing cohort")
+    extend.add_argument("--parent-plan", type=Path, required=True)
+    extend.add_argument("--safety-review", type=Path, required=True)
+    extend.add_argument("--out", type=Path, required=True)
+    extend.add_argument("--quota", type=int, default=40)
+    extend.add_argument("--seed", type=int, default=20261201)
+    extend.add_argument("--quota-for", action="append", default=[], help="DATASET=N override")
+    extend.add_argument("--exclude-root", action="append", type=Path)
+    extend.add_argument("--root", type=Path)
     for command in ("validate", "ids", "audit-history"):
         sub = commands.add_parser(command)
         sub.add_argument("plan", type=Path)
@@ -545,6 +781,12 @@ def main(argv: list[str] | None = None) -> int:
                                      allow_shortfall=args.allow_shortfall, allow_invalid_history=args.allow_invalid_history,
                                      root=args.root)
             write_sample_plan(plan, args.out)
+        elif args.command == "extend":
+            plan = build_extended_sample_plan(args.parent_plan, quota=args.quota, seed=args.seed,
+                quotas=_assignments(args.quota_for, numeric=True), safety_review=args.safety_review,
+                exclude_roots=args.exclude_root, root=args.root)
+            snapshot_mutable_history(plan)
+            write_sample_plan(plan,args.out)
         else:
             plan = load_sample_plan(args.plan, root=args.root)
         if args.command == "ids":

@@ -1,6 +1,6 @@
 # Benchmark API test harness
 
-Runs **Direct**, **Std RAG**, **Agentic RAG**, and **Search-o1** on questions from the unified
+Runs **Direct**, **Std RAG**, **Agentic RAG**, **Search-o1**, and **Search-o1 without a refiner** on questions from the unified
 [`benchmarks/`](../../benchmarks) catalog through DeepInfra's OpenAI-compatible
 raw-completion endpoint.
 
@@ -20,7 +20,7 @@ The catalog covers:
 - **Direct** for every question.
 - With `--retrieval-backend pool` (default), retrieval methods run when the
   record provides documents.
-- With `--retrieval-backend web`, all four methods are available for every
+- With `--retrieval-backend web`, all five methods are available for every
   dataset, including questions with no provided documents.
 - Explicitly selecting a retrieval method without documents in pool mode
   writes `not_applicable` instead of silently changing the experiment.
@@ -38,7 +38,7 @@ Choose the evidence source separately from the method:
 | `std_rag` | Original question, one search before generation | Retrieved page excerpts |
 | `agentic_rag` | Model-generated queries; snippets first, selected URLs on demand | Unrefined snippets and fetched excerpts |
 | `search_o1` | Model-generated queries; fetch and refine results | Context-dependent `Final Information` |
-| `search_o1_raw` (opt-in ablation) | Same Search-o1 controller, queries chosen by the model | Raw document blocks in the same search-result markers |
+| `search_o1_raw` | Same Search-o1 controller, queries chosen by the model | Raw document blocks in the same search-result markers |
 
 Agentic RAG follows the paper's RAG Agent baseline: it has no refiner.
 Search-o1 delegates document analysis to a separate call of the same model.
@@ -60,33 +60,75 @@ The default catalog root is [`benchmarks/`](../../benchmarks); use
 
 ## Run a benchmark batch
 
-Run the following commands from the repository root. The defaults use
-Qwen3-32B, all four comparison methods, Yahoo web retrieval and the
-paper's retrieval budgets. For the frozen seminar sample:
+Run from the repository root. The expanded seminar sample covers 30 AIME 2024
+questions and 40 from each of the other ten benchmarks. The 430 questions
+have 2,150 planned method results. The frozen sample records the five methods
+and question IDs. The carry-in file names each eligible historical result.
 
 ```bash
-export PYENV_VERSION=search-o1
-pyenv exec python -m experiments.search_o1_api batch --max 10 --workers 2 \
-  --sample-plan tests/_plans/seminar_001.json --series seminar_web_001 --plan-only
-
-pyenv exec python -m experiments.search_o1_api batch --max 10 --workers 2 \
-  --sample-plan tests/_plans/seminar_001.json --series seminar_web_001
+export PYENV_VERSION=search-o1 HF_HUB_OFFLINE=1
+pyenv exec python -m experiments.search_o1_api batch --max 40 --workers 4 \
+  --sample-plan tests/_plans/seminar_040.json --carry-in tests/_plans/seminar_040_carry_in.json \
+  --series seminar_web_040 --retrieval-backend web --paper-defaults \
+  --timeout 600 --max-retries 2 --max-attempts 2 --job-timeout 10800
 ```
 
-The first command previews the quota without contacting the model or the
-search provider. Run the second command after exporting `DEEPINFRA_API_KEY`.
-The quota counts distinct questions **per benchmark and split** with a valid
-final answer from every selected method under compatible settings. Incorrect
-answers count. A partial question needs only its outstanding methods. For the
-seminar plan, ten questions in each of eleven benchmarks means at most 110
-distinct questions and 440 successful method attempts. Multiple model calls,
-failed attempts and retries affect the actual usage.
+Append `--plan-only` for an offline preview. The command uses the cached
+tokenizer, Qwen3-32B via DeepInfra and Yahoo web retrieval. A valid final
+answer counts even if incorrect. Repeating the command resumes missing
+question–method results. The older `seminar_001.json` retains its four methods.
+Count all calls when measuring usage, including retries and refiner calls.
 
-Each benchmark worker stores raw attempts under `tests/_runs/`. Progress
-files under `tests/_batches/` allow a restart using the same command.
+Each worker writes `tests/_runs/<benchmark>/<split_question>/<run_id>/`.
+Follow `tests/_batches/seminar_web_040/status.md` for the overall quota and
+`workers/*.json` in the same directory for individual jobs.
 The final central import writes all completed workers' results to SQLite.
-Without `--sample-plan`, selection uses the catalog and can continue past
-the ten questions per benchmark in the frozen sample.
+Without `--sample-plan`, selection uses the catalog.
+
+The expanded series has a live monitor and a separate repair process.
+The monitor refreshes `tests/_batches/seminar_web_040/monitor.md` and the
+canonical evaluation. The repair process waits for the main batch, checks
+the recorded failures and reuses the same sample and model settings.
+Each process acquires its own lock. Start or resume them from the repository root.
+
+```bash
+pyenv exec python -m experiments.search_o1_api.monitor_series \
+  --series seminar_web_040 --follow --interval 30 \
+  --evaluation-output tests/_evaluation/seminar_web_040.json
+
+pyenv exec python -m experiments.search_o1_api.complete_series \
+  --series seminar_web_040 --workers 4
+```
+
+`tests/_evaluation/seminar_web_040.results.csv` contains one row per planned
+question and method. The `final_available` field identifies filled slots.
+The first table in the Markdown report compares accuracy and mean input/output
+tokens on the same questions across methods within each benchmark. It uses
+original main-series attempts with complete provider usage. The subsequent
+tables include role-specific tokens, failed attempts, repairs and the paired
+Search-o1/Raw comparison. A controller can recover from a tool error and
+still return a valid answer. Use the per-attempt search-error, cache-hit
+and snippet-fallback fields to inspect those cases.
+
+### Extend the seminar sample to 60
+
+`seminar_web_060` adds 20 questions in each of nine benchmarks to the existing sample.
+AIME 2024 contains 30 questions and AMC 2023 contains 40. Together the two samples
+cover 610 questions. The expansion dispatches only the 900 new question–method pairs.
+
+```bash
+PYENV_VERSION=search-o1 HF_HUB_OFFLINE=1 pyenv exec python -m experiments.search_o1_api.expand_series --run
+watch -n 5 cat tests/_batches/seminar_web_060/progress.md
+```
+
+Run the progress command in a second terminal. The journal supports resuming the same
+registration. Up to 392 tasks share 196 provider request slots, including retries.
+For LiveCodeBench, a measured 16,384-token transport cutoff can continue from its exact
+text within the same 32,768-token main turn. Other new questions retain their original
+16,384-token budget. Each physical request records its billed input and output.
+
+The batch publishes `results.csv` for the extension and `coverage.csv` for the cumulative
+sample. For a live snapshot, run `python -m experiments.search_o1_api.expanded_report tests/_batches/seminar_web_060`.
 
 ### Read or rebuild the results database
 
@@ -105,6 +147,39 @@ The `benchmark_results` view exposes question, method, answer, reasoning,
 input/output tokens, status and scores. Its `ext_calls` column links Search-o1
 refiner requests to their exact inputs and outputs in `calls`. Search queries
 and URL fetches are recorded separately in `tool_events`.
+
+### Archived runs and selective retries
+
+The active index excludes runs moved to
+`tests/_runs/_trash/<benchmark>/<question>/<run>`. Frozen batches can
+explicitly reuse an audited method result from a mixed run. SQLite preserves all attempts in
+`benchmark_results_all`, with an `archived` flag. An explicit historical
+series evaluation includes retired attempts. To check the archive after a move:
+
+```bash
+python -m experiments.search_o1_api rebuild-index
+python -m experiments.search_o1_api import-db
+python -m experiments.search_o1_api audit-archive
+```
+
+For the interrupted November series, `tests/_plans/seminar_web_001_nachholplan.json`
+lists the outstanding methods per question. Its selection counts technically
+clean responses already saved in mixed run directories. Incorrect answers
+stay in the comparison. The following example retries two methods on one
+selected question and saves the original sample hash:
+
+```bash
+PYENV_VERSION=search-o1 pyenv exec python -m experiments.search_o1_api run \
+  --sample-plan tests/_plans/seminar_001.json --plan-member \
+  --dataset hotpotqa --ids dev_167 --methods std_rag,agentic_rag \
+  --retrieval-backend web --paper-defaults --timeout 600 --max-retries 2 \
+  --run-id seminar_repair_001
+```
+
+This pilot runs one question at a time. Review its manifest and tool events
+before increasing parallelism. New manifests record protocol revision 2 for
+the updated client retries, web diagnostics, tool parsing and code prompts.
+The results can be reported separately from the original first attempts.
 
 ## Web search
 
@@ -224,7 +299,7 @@ available locally or downloaded from its model repository.
 ## Real runs
 
 ```bash
-# A QA question with provided documents: all four methods
+# A QA question with provided documents: all five methods
 python -m experiments.search_o1_api run \
   --dataset hotpotqa --ids dev_3 --run-id pilot_001
 
@@ -409,6 +484,63 @@ outstanding attempts, including questions only seen in dry runs. Paired
 differences use common scored question IDs within one configuration and split,
 with a 95% question-bootstrap interval where at least two pairs exist.
 
+To persist the official selected grid alongside the attempt index, add
+`--export-db-grid` to `evaluate --batch-series`. This imports saved artifacts
+and atomically stores every planned slot, including selected carry-ins and
+links to selected/original attempts; unattempted links remain `NULL`.
+The campaign's terminal report also exports this grid. Regular evaluation
+and the status monitor remain read-only. Repeated exports of the same grid
+are idempotent; a series cannot be rebound to a different plan/profile.
+
+```sql
+SELECT id, category, benchmark, qid, method, question, metric, score,
+       input_tokens, output_tokens, original_score,
+       original_logged_input_tokens, original_logged_output_tokens, original_usage_status,
+       selected_attempt_uid, original_attempt_uid,
+       json_array_length(ext_calls) AS recorded_refiner_calls
+FROM benchmark_series_results
+WHERE series = 'seminar_web_040'
+ORDER BY benchmark, split, qid, method;
+```
+
+`input_tokens`/`output_tokens` contain complete, non-estimated provider usage
+from returned calls; otherwise they are `NULL`. `returned_*_tokens` retain
+the evaluator's descriptive totals with their usage flags. Unknown extra
+usage from transport replays is never imputed. Existing `benchmark_results`
+views still contain individual attempts; the grid view joins their answers,
+run paths and `ext_calls` without copying prompt/output blobs.
+
+## Separate Std-RAG empty-document measurement
+
+After the main campaign and registered repair waves finish, preview eligible
+questions offline. Omit `--plan-only` to register the selection and run it.
+
+```bash
+python -m experiments.search_o1_api std-rag-empty-sensitivity --series seminar_web_040 --plan-only
+```
+
+Each selected question must still lack a valid Std-RAG answer after its
+original retry allowance and have recorded evidence of a Yahoo page containing
+only the answer module. An incorrect but well-formed answer already counts
+as answered. Each measurement uses the existing Std-RAG prompt builder with
+an empty document list and makes zero search requests. A durable reservation
+precedes each question dispatch. Repeating the command reconciles finished
+manifests and leaves uncertain dispatches for inspection.
+
+The registration, per-question status, and separate `results.md` and
+`results.json` are under
+`tests/_sensitivities/seminar_web_040/std_rag_empty_documents_v1/`.
+The shared SQLite index stores these attempts with their own profile and a
+source-attempt reference in the manifest. The primary series grid retains its
+original rows and denominators. To locate the additional measurements:
+
+```sql
+SELECT b.dataset, b.qid, b.attempt_uid, b.outcome,
+       json_extract(r.manifest_json, '$.sensitivity.source_attempt_uid') AS source_attempt_uid
+FROM benchmark_results AS b JOIN runs AS r ON r.id = b.run_uid
+WHERE json_extract(b.run_config, '$.sensitivity_condition') = 'std_rag_empty_documents_v1';
+```
+
 ## Refiner ablation
 
 Select both branches to capture retrieved evidence and compare their ordered
@@ -428,6 +560,20 @@ add `--ablation-replay-from PATH_TO_SOURCE_METHOD_DIR` and use the original
 backend and retrieval depth. The controller checks each query and top-k before
 returning the captured documents. Replay still requires model inference.
 
+To pair an older successful Search-o1 trial with a new raw trial, pass
+`--pair-with PATH_TO_BASELINE_RUN` and `--methods search_o1_raw` for one
+question. The runner reproduces the recorded initial prompt before calling
+the model. The two branches can subsequently choose different queries.
+The supplemental historical cohort uses `tests/_plans/historical_refiner_pairs_20261201.json`.
+
+The November archive contained 124 refined trials with final answers. Of
+these, 71 supply refined baselines in the expanded sample. The historical
+reports cover 51 earlier QA trials and one LiveCodeBench replication with
+its original code interface. The expanded sample includes a replacement for
+one earlier GPQA question. The corrected functional LiveCodeBench prompt is
+used in the main series. The legacy code replication stays in its own report
+at `tests/_evaluation/historical_lcb_interface_20261201.md`.
+
 For a fully offline token comparison, use
 `python -m experiments.search_o1_api.ablation_analysis --help`. It reconstructs
 both versions of the next main prompt from recorded calls. This measures the
@@ -442,6 +588,6 @@ python -m experiments.search_o1_api selftest
 
 The suite covers catalog loading for all datasets and splits, prompt selection
 per task type, query parsing, final-information and answer extraction, BM25,
-recall, all four methods, tool limits and stop handling, `not_applicable`, web
+recall, all five methods, tool limits and stop handling, `not_applicable`, web
 provider adapters and caches, and complete scripted runs for HotpotQA and GPQA.
 Search and HTTP responses are mocked; the suite makes no live provider calls.

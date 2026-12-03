@@ -14,10 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from .data import BenchmarkQuestion, Document
+from .config import RunConfig
 from .markdown import code_block
 from .prompting import search_result_block
 from .records import append_jsonl, sha256_text, write_json, write_text
 from .retrieval import format_documents_for_refiner
+from .sample import resolve_provenance_path
 
 
 class EvidenceMismatchError(RuntimeError):
@@ -51,6 +53,47 @@ def control_settings(cfg) -> dict[str, Any]:
     return {name: getattr(cfg, name) for name in names}
 
 
+def historical_raw_prompt(source: Path, question: BenchmarkQuestion, builder, cfg) -> str:
+    """Rebuild the refined trial's first prompt from the current question and verify it."""
+    manifest = json.loads((source / "manifest.json").read_text())
+    settings = manifest["config"]
+    historical = RunConfig(**{k: v for k, v in settings.items() if k in RunConfig.__dataclass_fields__})
+    historical.dataset = question.dataset
+    result = manifest["methods"]["search_o1"]
+    if not result.get("answer") or result["status"] == "error":
+        raise ValueError("The paired Search-o1 baseline has no successful final answer.")
+    if control_settings(historical.for_method("search_o1")) != control_settings(cfg):
+        raise ValueError("Raw and historical Search-o1 use different inference or retrieval settings.")
+    record_path = source / "record.json"
+    if record_path.is_file():
+        if json.loads(record_path.read_text()) != question.record:
+            raise ValueError("The recorded baseline question or its evidence has changed.")
+    else:
+        old = manifest["question"]
+        if (settings.get("dataset"), old.get("qid"), old.get("question")) != (
+                question.dataset, question.qid, question.question):
+            raise ValueError("Legacy baseline question mismatch.")
+    with (source / "search_o1" / "calls.jsonl").open(encoding="utf-8") as log:
+        first = next((json.loads(line) for line in log if line.strip()), None)
+    if not first or first.get("role") != "main":
+        raise ValueError("Missing initial main-reasoner call in the refined baseline.")
+    recorded = first["prompt"]
+    if first.get("prompt_sha256") != sha256_text(recorded):
+        raise ValueError("Historical initial prompt hash mismatch.")
+    # Older pool pilots predate the optional sentence identifying the local corpus.
+    for local_pool in ([True, False] if cfg.retrieval_backend == "pool" else [False]):
+        user = builder.search_o1_user(question, cfg.max_search_limit, local_pool=local_pool)
+        if builder.render_user(user) == recorded:
+            return user
+        if question.task_type == "code_generation" and settings.get("protocol_revision", 1) == 1:
+            # The first code pilots used the upstream stdio prompt for functional tasks.
+            legacy = builder.search_o1_user(question, cfg.max_search_limit, local_pool=local_pool,
+                                            legacy_code_stdio=True)
+            if builder.render_user(legacy) == recorded:
+                return legacy
+    raise ValueError("The baseline's initial prompt cannot be reproduced for this question.")
+
+
 def evidence_step(q: BenchmarkQuestion, *, method: str, query: str, index: int,
                   turn: int, top_k: int, backend: str,
                   documents: list[Document]) -> dict[str, Any]:
@@ -80,6 +123,20 @@ def _validate_step(record: dict) -> dict:
     return record
 
 
+def _verified_legacy_question(saved: dict) -> dict:
+    data, question = saved["data"], saved["question"]
+    source = resolve_provenance_path(data["path"], expected_sha256=data["sha256"])
+    qid = question.get("qid")
+    if qid != data["question_id"]:
+        raise ValueError("Legacy native question ID disagrees with its manifest.")
+    with source.open(encoding="utf-8") as handle:
+        original = next((row for line in handle if line.strip()
+                         and (row := json.loads(line)).get("id") == qid), None)
+    if original is None or original.get("question") != question.get("question"):
+        raise ValueError("Legacy question disagrees with its SHA-verified raw source.")
+    return original
+
+
 def _manifest_identity(method_dir: Path) -> dict[str, Any]:
     current_metadata = method_dir / "ablation.json"
     if current_metadata.is_file():
@@ -91,8 +148,18 @@ def _manifest_identity(method_dir: Path) -> dict[str, Any]:
         return {}
     saved = json.loads(manifest.read_text(encoding="utf-8"))
     benchmark, question = saved.get("benchmark", {}), saved.get("question", {})
-    identity = {"dataset": benchmark.get("dataset"), "split": benchmark.get("split"),
-                "qid": benchmark.get("id")}
+    config = saved.get("config", {})
+    identity = {"dataset": benchmark.get("dataset") or config.get("dataset"),
+                "split": benchmark.get("split") or config.get("split"),
+                "qid": benchmark.get("id") or question.get("qid")}
+    if not identity["split"] and (saved.get("data") or {}).get("question_id"):
+        # The original two pilots predate normalized record snapshots. Verify
+        # their actual raw source before inferring the split from its native ID.
+        _verified_legacy_question(saved)
+        qid = identity["qid"]
+        if "_" not in str(qid):
+            raise ValueError("Legacy question identity cannot establish its split.")
+        identity["split"] = str(qid).split("_", 1)[0]
     if isinstance(question.get("question"), str):
         identity["question_sha256"] = _question_hash(question["question"], question.get("choices", {}))
     return {key: value for key, value in identity.items() if value is not None}
@@ -104,7 +171,7 @@ def load_evidence(method_dir: str | Path) -> list[dict[str, Any]]:
     An existing empty evidence log is authoritative (e.g. a dry run), so stale
     qNN files from an older run are never substituted for it.
     """
-    method_dir = Path(method_dir)
+    method_dir = resolve_provenance_path(method_dir)
     identity = _manifest_identity(method_dir)
     path = method_dir / "evidence.jsonl"
     if path.is_file():
@@ -116,11 +183,23 @@ def load_evidence(method_dir: str | Path) -> list[dict[str, Any]]:
             if "query_index" not in saved or "retrieval" not in saved:
                 continue
             retrieval = saved["retrieval"]
+            backend = retrieval.get("backend")
+            if backend is None:
+                manifest = json.loads((method_dir.parent / "manifest.json").read_text(encoding="utf-8"))
+                backend = (manifest.get("config") or {}).get("retrieval_backend")
+                if backend is None and (manifest.get("data") or {}).get("pool_fingerprint") and (manifest.get("question") or {}).get("pool_size", 0) > 0:
+                    original = _verified_legacy_question(manifest)
+                    context = (original.get("metadata") or {}).get("context", {})
+                    if not isinstance(context, dict) or len(context.get("title", [])) != manifest["question"]["pool_size"]:
+                        raise ValueError("Legacy pool size disagrees with its SHA-verified source.")
+                    backend = "pool"
+                if backend is None:
+                    raise ValueError("Historical retrieval backend is not established by its manifest.")
             record = {**identity, **{key: saved[key] for key in ("dataset", "split", "qid") if key in saved},
                       "schema_version": 1, "method": method_dir.name,
                       "query_index": saved["query_index"], "turn": saved["turn"],
                       "query": saved["query"], "top_k": retrieval["top_k"],
-                      "backend": retrieval["backend"], "documents": retrieval["documents"],
+                      "backend": backend, "documents": retrieval["documents"],
                       "source_file": source.name, "reconstructed": True}
             records.append(record)
         records.sort(key=lambda row: row["query_index"])
@@ -160,7 +239,10 @@ class EvidenceReplayRetriever:
     @classmethod
     def from_method_dir(cls, source: str | Path, *, question: BenchmarkQuestion,
                         log_path: Path | None = None) -> "EvidenceReplayRetriever":
-        source = Path(source)
+        try:
+            source = resolve_provenance_path(source)
+        except FileNotFoundError as exc:
+            raise ValueError("Replay source must be an existing method directory.") from exc
         if not source.is_dir():
             raise ValueError("Replay source must be an existing method directory.")
         steps = load_evidence(source)
@@ -213,7 +295,28 @@ class EvidenceReplayRetriever:
 
 def _metadata(method_dir: Path) -> dict:
     path = method_dir / "ablation.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    manifest_path = method_dir.parent / "manifest.json"
+    calls_path = method_dir / "calls.jsonl"
+    if method_dir.name != "search_o1" or not manifest_path.is_file() or not calls_path.is_file():
+        return {}
+    saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+    result = saved.get("methods", {}).get("search_o1", {})
+    config = saved.get("config") or {}
+    with calls_path.open(encoding="utf-8") as file:
+        calls = [json.loads(line) for line in file if line.strip()]
+    if not calls or not config or calls[0].get("role") != "main":
+        return {}
+    initial = calls[0]
+    if initial.get("prompt_sha256") != sha256_text(initial["prompt"]):
+        raise ValueError("Historical initial prompt hash mismatch.")
+    identity = _manifest_identity(method_dir)
+    cfg = RunConfig(**{k: v for k, v in config.items() if k in RunConfig.__dataclass_fields__})
+    cfg.dataset = identity.get("dataset", cfg.dataset)
+    return {"control_settings": control_settings(cfg.for_method("search_o1")),
+            "question_identity": identity, "initial_prompt_sha256": initial["prompt_sha256"],
+            "status": result.get("status"), "refiner_enabled": any(c.get("role") == "refiner" for c in calls)}
 
 
 def compare_evidence(left_dir: str | Path, right_dir: str | Path) -> dict[str, Any]:
@@ -297,7 +400,7 @@ def build_paired_inputs(source_method_dir: str | Path) -> dict[str, Any]:
     Only the refined branch may have a historical continuation. The raw branch
     is explicitly unexecuted; this function never invokes a model or retriever.
     """
-    source = Path(source_method_dir)
+    source = resolve_provenance_path(source_method_dir)
     chain = json.loads((source / "main_reasoner.json").read_text(encoding="utf-8"))
     calls_path = source / "calls.jsonl"
     calls = ([json.loads(line) for line in calls_path.read_text(encoding="utf-8").splitlines() if line.strip()]

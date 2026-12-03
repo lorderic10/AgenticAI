@@ -18,6 +18,7 @@ from .ablation import build_paired_inputs
 from .client import usage_numbers
 from .records import write_json, write_text
 from .sample import resolve_provenance_path
+from .archive_paths import iter_manifests
 
 
 METHODS = ("direct", "std_rag", "agentic_rag", "search_o1")
@@ -73,8 +74,10 @@ def analyze_cohort(tests_root: str | Path, tokenizer: Any, *,
     tests_root = resolve_provenance_path(tests_root)
     included, excluded, rows, failures = [], [], [], []
     refiner_calls = 0
-    for manifest_path in sorted(tests_root.glob(f"*/{run_id}/manifest.json")):
+    for manifest_path in iter_manifests(tests_root, include_archived=True):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("run_id") != run_id:
+            continue
         if manifest.get("config", {}).get("retrieval_backend") != "pool":
             continue
         methods = manifest.get("methods", {})

@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+EMPTY_DOCUMENTS_CONDITION = "std_rag_empty_documents_v1"
+
 
 @dataclass
 class RunConfig:
@@ -66,6 +68,9 @@ class RunConfig:
         """Configuration snapshot with no secret-bearing fields."""
         d = self.to_dict()
         d["api_key_env"] = self.api_key_env
+        # Older manifests lack this key. Keep their original profile when
+        # comparing the historical prompts and retrieval/retry behavior.
+        d["protocol_revision"] = 2
         return d
 
     def apply_paper_defaults(self) -> None:

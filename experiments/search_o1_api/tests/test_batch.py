@@ -7,6 +7,7 @@ import copy
 import io
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from unittest.mock import patch
 
 from benchmarks import load_questions
 from experiments.search_o1_api import batch
+from experiments.search_o1_api.archive_paths import iter_manifests, question_relative_path
 from experiments.search_o1_api.data import build_question, record_fingerprint
 from experiments.search_o1_api.database import connect_database, import_runs, profile_fingerprint
 from experiments.search_o1_api.records import write_json
@@ -54,7 +56,7 @@ class TestBatch(unittest.TestCase):
 
     def args(self, *extra):
         return self.parser.parse_args([
-            "batch", "--max", "1", "--series", "offline-series", "--order", "source",
+            "batch", "--max", "1", "--series", "offline-series", "--order", "source", "--methods", ",".join(batch.METHODS),
             "--runs-root", str(self.runs), "--batch-root", str(self.batches),
             "--db", str(self.db), "--benchmarks-root", str(self.bench), *extra,
         ])
@@ -65,7 +67,7 @@ class TestBatch(unittest.TestCase):
         cfg.dataset, cfg.split, cfg.run_id = dataset, record["split"], run_id
         cfg.methods = tuple(methods)
         question = build_question(record, cfg)
-        directory = self.runs / question.question_key / run_id
+        directory = self.runs / question_relative_path(dataset, record["split"], qid) / run_id
         directory.mkdir(parents=True, exist_ok=True)
         write_json(directory / "record.json", record)
         results = {}
@@ -103,7 +105,7 @@ class TestBatch(unittest.TestCase):
         (directory / "summary.md").write_text("Offline fixture.\n")
         return directory / "manifest.json"
 
-    def launch(self, command, attempt, state_path, state, log_path, timeout, stop):
+    def launch(self, command, attempt, state_path, state, log_path, timeout, stop, on_poll=None):
         self.commands.append(command)
         value = lambda name: command[command.index("--" + name) + 1]
         args = self.current_args
@@ -160,7 +162,7 @@ class TestBatch(unittest.TestCase):
 
     def test_retry_only_failed_method_and_keep_successful_attempts_immutable(self):
         args = self.args("--dataset", "hotpotqa")
-        def launcher(command, attempt, state_path, state, log_path, timeout, stop):
+        def launcher(command, attempt, state_path, state, log_path, timeout, stop, on_poll=None):
             self.commands.append(command)
             value = lambda name: command[command.index("--" + name) + 1]
             methods = value("methods").split(",")
@@ -171,7 +173,7 @@ class TestBatch(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(self.commands), 2)
         self.assertEqual(self.commands[1][self.commands[1].index("--methods") + 1], "std_rag")
-        self.assertEqual(len(list(self.runs.glob("*/*/manifest.json"))), 2)
+        self.assertEqual(len(list(iter_manifests(self.runs))), 2)
         self.assertEqual(len(self.status()["groups"][0]["complete"][0]["methods"]), 4)
 
     def test_resume_from_persistent_db_needs_no_key_when_quota_is_satisfied(self):
@@ -315,16 +317,43 @@ class TestBatch(unittest.TestCase):
         journal = json.loads((self.batches / "offline-series" / "workers" / "hotpotqa__dev.json").read_text())
         self.assertEqual(journal["attempts"][0]["status"], "interrupted")
 
+    def test_retired_job_keeps_history_but_does_not_consume_active_retry_budget(self):
+        args = self.args("--dataset", "hotpotqa", "--plan-only", "--max-attempts", "1")
+        self.run_batch(args)
+        args.plan_only = False
+        qid = self.records["hotpotqa"][0]["id"]
+        manifest = self.save_attempt(args, "hotpotqa", qid, batch.METHODS,
+                                     run_id="retired-child", failures=batch.METHODS)
+        state = {"dataset": "hotpotqa", "split": "dev", "attempts": [{
+            "qid": qid, "run_id": "retired-child", "methods": list(batch.METHODS),
+            "status": "failed", "manifest": str(manifest),
+        }]}
+        journal_path = self.batches / "offline-series/workers/hotpotqa__dev.json"
+        write_json(journal_path, state)
+        target = self.runs / "_trash" / manifest.parent.relative_to(self.runs)
+        target.parent.mkdir(parents=True)
+        shutil.move(manifest.parent, target)
+        code, _ = self.run_batch(args)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.commands), 1)
+        self.assertEqual(self.commands[0][self.commands[0].index("--ids") + 1], qid)
+        journal = json.loads(journal_path.read_text())
+        self.assertEqual(journal["attempts"][0], state["attempts"][0])
+        self.assertEqual(len(journal["attempts"]), 2)
+        with connect_database(self.db) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM benchmark_results").fetchone()[0], 4)
+            self.assertEqual(connection.execute("SELECT count(*) FROM benchmark_results_all").fetchone()[0], 8)
+
     def test_keyboard_interrupt_cooperatively_stops_workers_and_imports_finished_logs(self):
         original = batch.concurrent.futures.as_completed
         interrupted = False
-        def completions(futures):
+        def completions(futures, **kwargs):
             nonlocal interrupted
             if not interrupted:
                 interrupted = True
                 raise KeyboardInterrupt()
-            return original(futures)
-        def launcher(command, attempt, state_path, state, log_path, timeout, stop):
+            return original(futures, **kwargs)
+        def launcher(command, attempt, state_path, state, log_path, timeout, stop, on_poll=None):
             if not stop.wait(2):
                 self.fail("Coordinator failed to signal its workers")
             raise batch.BatchCancelledError("offline cancellation")
@@ -337,13 +366,14 @@ class TestBatch(unittest.TestCase):
     def test_readonly_database_backup_is_migrated_only_in_memory(self):
         conn = connect_database(self.db)
         conn.execute("DROP VIEW benchmark_results")
+        conn.execute("DROP VIEW benchmark_results_all")
         conn.execute("ALTER TABLE method_attempts DROP COLUMN config_verified")
         conn.execute("PRAGMA user_version=1")
         conn.commit()
         conn.close()
         memory = batch._snapshot(self.db, self.runs)
         try:
-            self.assertEqual(memory.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(memory.execute("PRAGMA user_version").fetchone()[0], 3)
             self.assertIn("config_verified", {row[1] for row in memory.execute("PRAGMA table_info(method_attempts)")})
         finally:
             memory.close()
@@ -391,7 +421,7 @@ class TestBatch(unittest.TestCase):
 
     def test_fatal_authentication_failure_stops_before_other_candidates(self):
         args = self.args("--workers", "1")
-        def rejected(command, attempt, state_path, state, log_path, timeout, stop):
+        def rejected(command, attempt, state_path, state, log_path, timeout, stop, on_poll=None):
             self.commands.append(command)
             value = lambda name: command[command.index("--" + name) + 1]
             manifest = self.save_attempt(args, value("dataset"), value("ids"),
@@ -400,6 +430,10 @@ class TestBatch(unittest.TestCase):
             for result in saved["methods"].values():
                 result["error"] = "AuthenticationError: invalid local test credential"
             write_json(manifest, saved)
+            path = manifest.parent / "direct" / "calls.jsonl"
+            call = json.loads(path.read_text())
+            call["response"] = {"error": "invalid local test credential", "error_type": "AuthenticationError"}
+            path.write_text(json.dumps(call) + "\n")
             return 1
         code, _ = self.run_batch(args, rejected)
         self.assertEqual(code, 2)

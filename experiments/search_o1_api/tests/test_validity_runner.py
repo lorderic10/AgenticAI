@@ -50,7 +50,7 @@ class ValidityRunnerTests(unittest.TestCase):
             self.assertEqual(len(report["attempts"]), 8)
             self.assertEqual({r["backend"] for r in report["attempts"]}, {"web"})
             self.assertTrue(all(r["recorded"] == 0 for r in report["coverage"]))
-            saved = next((root / "runs").glob("*/*/record.json"))
+            saved = next((root / "runs").glob("*/*/*/record.json"))
             record = json.loads(saved.read_text())
             record["gold_answers"] = ["changed"]
             saved.write_text(json.dumps(record))
@@ -73,7 +73,7 @@ class ValidityRunnerTests(unittest.TestCase):
                 ), contextlib.redirect_stdout(io.StringIO()):
                     return main(args + ["--run-id", series, *extra])
             self.assertEqual(launch("capture", [], outputs), 0)
-            capture = root / "hotpotqa__dev__dev_3" / "capture"
+            capture = root / "hotpotqa" / "dev_3" / "capture"
             comparison = json.loads((capture/"ablation_comparison.json").read_text())
             self.assertTrue(comparison["eligible_controlled_pair"])
             with patch("experiments.search_o1_api.runner.BM25Retriever", side_effect=AssertionError("live retrieval")):

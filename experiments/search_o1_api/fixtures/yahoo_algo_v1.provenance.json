@@ -1,0 +1,12 @@
+{
+  "fixture_version": "yahoo-algo-v1",
+  "source_url": "https://search.yahoo.com/search",
+  "retrieved_at": "2026-12-01T13:49:19.590492+00:00",
+  "http_status": 200,
+  "source_html_sha256": "05d2c3034fb3e73ac41c10f7ceb137c8e3f905f5be08d7318ee7f576ab4d68b3",
+  "fixture_sha256": "29691fead34e0308a03492b356e4735fbd919601891a2b23ffc38a01e356a3fa",
+  "observed_legacy_result_count": 0,
+  "observed_alternative_result_count": 10,
+  "transformations": "Two own-result title/snippet subtrees; nested result relationship retained; only classes and public destination hrefs retained; query/fragment/Yahoo tracking and all controls/scripts/images removed; first text capped at25 words, second result text replaced with explicit example placeholders.",
+  "scope": "DOM structure regression; second result text is illustrative, not a quoted source."
+}

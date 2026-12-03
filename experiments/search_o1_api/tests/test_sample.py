@@ -151,6 +151,13 @@ class TestSamplePlan(unittest.TestCase):
         self.assertIn("diamond_4", plan_ids(plan, "gpqa"))
         self.assertNotIn("diamond_5", plan_ids(plan, "gpqa"))
 
+    def test_retired_run_remains_seen_when_generating_a_new_plan(self):
+        path = self.history / "_trash/gpqa__diamond__diamond_0/run/manifest.json"
+        path.parent.mkdir(parents=True)
+        path.write_text('{"config":{"dry_run":true}}')
+        plan = self.plan(quota=19, datasets=["gpqa"])
+        self.assertNotIn("diamond_0", plan_ids(plan, "gpqa"))
+
     def test_default_history_covers_new_runs_old_logs_and_probes_but_not_batch_plans(self):
         logs = self.root / "tests"
         fixtures = {

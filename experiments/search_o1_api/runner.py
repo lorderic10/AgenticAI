@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import closing
+from contextlib import closing, nullcontext
 import re
 import subprocess
 import time
@@ -33,6 +33,7 @@ from .markdown import (
 from .methods import MethodResult, run_agentic_rag, run_direct, run_search_o1, run_std_rag
 from .prompting import REPO_ROOT, PromptBuilder
 from .records import CallRecorder, RunPaths, atomic_write_text, utc_now, write_json, write_text
+from .archive_paths import TRASH
 from .run_index import rebuild_index
 from .retrieval import BM25Retriever
 from .web_retrieval import WebRetriever
@@ -89,7 +90,9 @@ def _methods(value: str) -> tuple[str, ...]:
 
 
 def _build_cfg(args: argparse.Namespace) -> RunConfig:
-    cfg = RunConfig(
+    from .std_rag_sensitivity import EmptyDocumentsConfig
+    config_type = EmptyDocumentsConfig if getattr(args, "std_rag_empty_documents", False) else RunConfig
+    cfg = config_type(
         model=args.model,
         base_url=args.base_url,
         api_key_env=args.api_key_env,
@@ -159,6 +162,24 @@ def _publish_manifest(paths, header, results, started, *, partial):
     write_json(paths.run_dir / "manifest.json", manifest)
 
 
+def _attach_evaluation(question, results, evaluation):
+    """Keep checkpoint and final score fields identical; backoff is recalculated."""
+    for method, scores in evaluation.items():
+        result = results[method]
+        result["evaluation"] = scores
+        result["evaluated"] = any(v is not None for v in scores["raw"].values())
+        if question.task_type != "short_answer":
+            result["f1"] = result["substring_acc"] = None
+        if question.task_type != "math":
+            result["math_equiv"] = None
+        if question.is_code:
+            result["em"] = None
+            result["public_pass_at_1"] = scores["raw"]["public_pass_at_1"]
+        if not result["evaluated"]:
+            for metric in ("em", "f1", "substring_acc", "math_equiv"):
+                result[metric] = None
+
+
 def _print_benchmarks(catalog: dict[str, dict[str, Any]]) -> None:
     print("DATASET\tTASK\tDEFAULT SPLIT\tSPLITS (COUNT)")
     for dataset, entry in catalog.items():
@@ -180,7 +201,7 @@ def _split_ids(values: list[str] | None) -> list[str] | None:
 def _methods_for_question(q, cfg: RunConfig) -> list[str]:
     if cfg.methods == ("auto",):
         if q.has_documents or cfg.retrieval_backend == "web":
-            return ["direct", "std_rag", "agentic_rag", "search_o1"]
+            return ["direct", "std_rag", "agentic_rag", "search_o1", "search_o1_raw"]
         return ["direct"]
     return list(cfg.methods)
 
@@ -198,8 +219,11 @@ def _make_retriever(cfg: RunConfig, q, log_path: Path):
     return BM25Retriever(q.documents) if q.has_documents else None
 
 
-def run(args: argparse.Namespace) -> int:
+def run(args: argparse.Namespace, *, tokenizer=None, model_client=None, registered_slot=None,
+        selected_record=None, web_search_gate=None, grading_gate=None) -> int:
     cfg = _build_cfg(args)
+    if args.std_rag_empty_documents != bool(args.sensitivity_registration):
+        raise ValueError("Empty-document generation requires both sensitivity flags and a registered cell.")
     bench_root = (
         Path(args.benchmarks_root).expanduser().resolve()
         if args.benchmarks_root
@@ -209,13 +233,15 @@ def run(args: argparse.Namespace) -> int:
     if args.list_benchmarks:
         _print_benchmarks(catalog)
         return 0
-    if args.batch_plan_member and (not args.sample_plan or not args.defer_index
-                                   or cfg.dataset == "all" or len(_split_ids(args.ids) or []) != 1):
-        raise SystemExit("--batch-plan-member needs --sample-plan, --defer-index and one dataset/ID.")
+    if args.batch_plan_member and not args.defer_index:
+        raise SystemExit("--batch-plan-member needs --defer-index.")
+    single_member = args.plan_member or args.batch_plan_member
+    if single_member and (not args.sample_plan or cfg.dataset == "all" or len(_split_ids(args.ids) or []) != 1):
+        raise SystemExit("--plan-member needs --sample-plan and one dataset/ID.")
     plan = None
     if args.sample_plan:
         from .sample import load_sample_plan, plan_ids
-        if ((args.ids is not None and not args.batch_plan_member) or args.limit is not None or args.all or args.task_type
+        if ((args.ids is not None and not single_member) or args.limit is not None or args.all or args.task_type
                 or args.subject or args.difficulty or args.require_gold_in_pool):
             raise SystemExit("The frozen sample defines the IDs. Remove the other question filters.")
         plan = getattr(args, "_validated_plan", None) or load_sample_plan(args.sample_plan, root=bench_root)
@@ -258,7 +284,7 @@ def run(args: argparse.Namespace) -> int:
         )
 
     ids = plan_ids(plan, cfg.dataset, split) if plan else _split_ids(args.ids)
-    if args.batch_plan_member:
+    if single_member:
         member = _split_ids(args.ids)[0]
         if member not in ids:
             raise SystemExit(f"Question {member!r} is outside the frozen sample for {cfg.dataset}/{split}.")
@@ -267,7 +293,13 @@ def run(args: argparse.Namespace) -> int:
     if ids is None and limit is None and not args.all:
         limit = 30 if args.list_ids else 1
 
-    records = load_questions(
+    if registered_slot is not None:
+        if (not single_member or not plan or cfg.methods != (registered_slot["method"],)
+                or (cfg.dataset, split, ids) != (registered_slot["dataset"], registered_slot["split"], [registered_slot["qid"]])
+                or selected_record is None or record_fingerprint(selected_record) != registered_slot["record_sha256"]
+                or selected_record["id"] != ids[0]):
+            raise ValueError("Registered task does not match the selected method, record or sample.")
+    records = [selected_record] if registered_slot is not None else load_questions(
         cfg.dataset,
         split=split,
         ids=ids,
@@ -283,6 +315,8 @@ def run(args: argparse.Namespace) -> int:
         return 0
     if not records:
         raise SystemExit("No questions selected.")
+    if args.pair_with and (len(records) != 1 or cfg.methods != ("search_o1_raw",) or cfg.ablation_replay_from):
+        raise SystemExit("--pair-with needs one question and --methods search_o1_raw.")
     if cfg.ablation_replay_from and len(records) != 1:
         raise SystemExit("--ablation-replay-from requires exactly one selected question.")
     if (plan and cfg.retrieval_backend == "pool" and any(m != "direct" for m in cfg.methods)
@@ -295,21 +329,29 @@ def run(args: argparse.Namespace) -> int:
         out_root = DEFAULT_RUNS_ROOT
     db_path = args.db if args.db is not None else (DEFAULT_DB if out_root == DEFAULT_RUNS_ROOT else None)
 
-    if (cfg.retrieval_backend == "web" and not cfg.dry_run and not cfg.ablation_replay_from
+    sensitivity = None
+    if args.std_rag_empty_documents:
+        from .std_rag_sensitivity import validate_registration
+        if len(records) != 1:
+            raise ValueError("Sensitivity requires one registered cell.")
+        sensitivity = validate_registration(args, cfg, records[0], plan)
+
+    if (not sensitivity and cfg.retrieval_backend == "web" and not cfg.dry_run and not cfg.ablation_replay_from
             and any(method != "direct" for method in cfg.methods)):
         try:
             WebRetriever.validate_config(cfg)
         except RuntimeError as exc:
             raise SystemExit(str(exc)) from exc
 
-    client = None
-    if not cfg.dry_run:
+    client = model_client
+    if not cfg.dry_run and client is None:
         try:
             client = DeepInfraClient(cfg)
         except RuntimeError as exc:
             raise SystemExit(str(exc)) from exc
 
-    tokenizer = _load_tokenizer(cfg)
+    if tokenizer is None:
+        tokenizer = _load_tokenizer(cfg)
     builder = PromptBuilder(
         tokenizer, prompt_family=cfg.prompt_family, thinking=cfg.thinking
     )
@@ -320,6 +362,12 @@ def run(args: argparse.Namespace) -> int:
         q_started = utc_now()
         q_t0 = time.monotonic()
         q = build_question(record, cfg)
+        paired_user = None
+        if args.pair_with:
+            from .ablation import historical_raw_prompt
+            from .archive_paths import resolve_artifact
+            source_run = resolve_artifact(Path(args.pair_with).resolve(), out_root)
+            paired_user = historical_raw_prompt(source_run, q, builder, cfg.for_method("search_o1_raw"))
         if (args.require_gold_in_pool and cfg.retrieval_backend == "pool"
                 and q.has_documents and q.missing_gold_titles):
             raise SystemExit(
@@ -331,13 +379,16 @@ def run(args: argparse.Namespace) -> int:
         attempt_number = 1
         while True:
             paths = RunPaths(out_root, q.question_key, run_id)
+            archived = out_root / TRASH / paths.run_dir.relative_to(out_root)
             try:
+                if archived.exists():
+                    raise FileExistsError
                 paths.run_dir.mkdir(parents=True, exist_ok=False)
                 break
             except FileExistsError:
                 if not cfg.force:
                     raise SystemExit(
-                        f"Run directory already exists: {paths.run_dir}\n"
+                        f"Run directory already exists: {archived if archived.exists() else paths.run_dir}\n"
                         "Use a new --run-id or --force for a separate repeat attempt."
                     ) from None
                 attempt_number += 1
@@ -364,13 +415,15 @@ def run(args: argparse.Namespace) -> int:
             "run_id": run_id,
             "started_at": q_started,
             "git_commit": _git_commit(),
-            "config": cfg.public_dict(),
+            "config": {**cfg.public_dict(), **({"paired_historical_prompt": True} if args.pair_with else {})},
+            **({"sensitivity": sensitivity} if sensitivity else {}),
+            **({"refined_baseline": str(source_run)} if args.pair_with else {}),
             "method_budgets": {
                 method: {
                     "top_k_docs": settings.top_k_docs if method != "direct" else None,
                     "max_search_limit": (
                         settings.max_search_limit if method in {"agentic_rag", "search_o1", "search_o1_raw"}
-                        else int(method == "std_rag")
+                        else int(method == "std_rag" and not sensitivity)
                     ),
                     "max_fetch_limit": settings.max_fetch_limit if method == "agentic_rag" else None,
                     "max_main_turns": settings.max_turns if method in {"agentic_rag", "search_o1", "search_o1_raw"} else 1,
@@ -387,6 +440,7 @@ def run(args: argparse.Namespace) -> int:
                 if cfg.retrieval_backend == "web" else None,
                 "cache_only": cfg.web_cache_only,
                 "replay_source": cfg.ablation_replay_from,
+                **({"status": "omitted_sensitivity", "search_performed": False, "documents": []} if sensitivity else {}),
                 "frozen_pool": cfg.retrieval_backend == "pool",
                 "supporting_title_recall_applicable": cfg.retrieval_backend == "pool"
                 and bool(q.supporting_titles),
@@ -418,31 +472,54 @@ def run(args: argparse.Namespace) -> int:
                             "file": str(args.sample_plan)} if plan else None,
         }
         results: dict[str, dict[str, Any]] = {}
+        if registered_slot is not None:
+            manifest["high_limit_trial"] = registered_slot
         for method, method_cfg in method_configs.items():
             recorder = CallRecorder(paths.method_dir(method) / "calls.jsonl")
+            arm_client = client
+            continuation = None
             try:
                 retriever = (
                     _make_retriever(method_cfg, q, paths.method_dir(method) / "retrieval_calls.jsonl")
-                    if method != "direct" else None
+                    if method != "direct" and not sensitivity else None
                 )
+                if web_search_gate is not None and isinstance(retriever, WebRetriever):
+                    retriever.provider_gate = web_search_gate
+                if registered_slot and registered_slot["action"] == "continue":
+                    from .continuation import Continuation
+                    source = registered_slot["source"]
+                    continuation = Continuation(Path(source["calls"]), cfg=method_cfg, qid=q.qid, method=method,
+                                                builder=builder, client=client, recorder=recorder,
+                                                record_sha256=record_fingerprint(record), sample_plan_sha256=plan["sha256"],
+                                                source_sha256=source["call_sha256"])
+                    arm_client = recorder = continuation
+                    retriever = continuation.retriever(retriever)
+                elif registered_slot and "continue_at_provider_cap" in registered_slot:
+                    from .segmented import SegmentedMain
+                    if registered_slot["action"] != "fresh":
+                        raise ValueError("Provider-cap segmentation requires a fresh task.")
+                    continuation = SegmentedMain(cap=registered_slot["continue_at_provider_cap"],
+                                                 cfg=method_cfg, qid=q.qid, method=method, builder=builder,
+                                                 client=client, recorder=recorder)
+                    arm_client = recorder = continuation
                 if method == "direct":
-                    result = run_direct(client, builder, method_cfg, q, paths, recorder)
+                    result = run_direct(arm_client, builder, method_cfg, q, paths, recorder)
                 elif method == "std_rag":
                     result = run_std_rag(
-                        client, builder, method_cfg, q, retriever, paths, recorder
+                        arm_client, builder, method_cfg, q, retriever, paths, recorder
                     )
                 elif method == "agentic_rag":
                     result = run_agentic_rag(
-                        client, builder, method_cfg, q, retriever, paths, recorder
+                        arm_client, builder, method_cfg, q, retriever, paths, recorder
                     )
                 elif method == "search_o1":
                     result = run_search_o1(
-                        client, builder, method_cfg, q, retriever, paths, recorder
+                        arm_client, builder, method_cfg, q, retriever, paths, recorder
                     )
                 elif method == "search_o1_raw":
                     from .methods import run_search_o1_raw
                     result = run_search_o1_raw(
-                        client, builder, method_cfg, q, retriever, paths, recorder
+                        arm_client, builder, method_cfg, q, retriever, paths, recorder, paired_user=paired_user
                     )
                 else:
                     raise ValueError(method)
@@ -458,6 +535,8 @@ def run(args: argparse.Namespace) -> int:
                     error=err,
                     files=["error.md"],
                 )
+            if continuation is not None:
+                continuation.finalize(result)
             results[method] = result.to_dict()
             if result.status == "error":
                 exit_code = 1
@@ -465,32 +544,27 @@ def run(args: argparse.Namespace) -> int:
             calls_path.parent.mkdir(parents=True, exist_ok=True)
             calls_path.touch(exist_ok=True)
             if args.defer_index:
+                if q.is_code:
+                    # Preserve a completed arm's grade even if a later arm or
+                    # the coordinator stops. Saved input hashes prevent grading
+                    # the same candidate again at subsequent checkpoints/final.
+                    with grading_gate or nullcontext():
+                        _attach_evaluation(q, results, evaluate_methods(record, results))
                 summary = [f"# Batch in progress — {q.dataset}/{q.split}/{q.qid}", "",
                            "| Completed method | Status |", "|---|---|"]
                 summary.extend(f"| [{m}]({m}/main_reasoner.md) | {r['status']} |" for m, r in results.items())
                 atomic_write_text(paths.run_dir / "summary.md", "\n".join(summary) + "\n")
                 _publish_manifest(paths, manifest, results, q_t0, partial=True)
-            print(
-                f"[{q.dataset}/{q.split}/{q.qid} :: {method}] {result.status}  "
-                f"answer={result.answer!r}  calls={result.calls}  "
-                f"completion_tokens={result.completion_tokens}"
-            )
+            if registered_slot is None:
+                print(
+                    f"[{q.dataset}/{q.split}/{q.qid} :: {method}] {result.status}  "
+                    f"answer={result.answer!r}  calls={result.calls}  "
+                    f"completion_tokens={result.completion_tokens}"
+                )
 
-        evaluation = evaluate_methods(record, results)
-        for method, scores in evaluation.items():
-            result = results[method]
-            result["evaluation"] = scores
-            result["evaluated"] = any(v is not None for v in scores["raw"].values())
-            if q.task_type != "short_answer":
-                result["f1"] = result["substring_acc"] = None
-            if q.task_type != "math":
-                result["math_equiv"] = None
-            if q.is_code:
-                result["em"] = None
-                result["public_pass_at_1"] = scores["raw"]["public_pass_at_1"]
-            if not result["evaluated"]:
-                for metric in ("em", "f1", "substring_acc", "math_equiv"):
-                    result[metric] = None
+        with grading_gate if q.is_code and grading_gate is not None else nullcontext():
+            evaluation = evaluate_methods(record, results)
+        _attach_evaluation(q, results, evaluation)
         comparison = None
         if {"search_o1", "search_o1_raw"} <= set(methods):
             from .ablation import write_ablation_comparison
@@ -534,6 +608,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--split", default=None, help="split name; defaults to the catalog default")
     r.add_argument("--sample-plan", type=Path, help="Use a validated frozen question sample (all planned datasets and web by default).")
     r.add_argument("--ids", nargs="+", default=None, help="question ids, e.g. dev_0 test_3")
+    r.add_argument("--plan-member", action="store_true", help="Run the given --ids member of a frozen --sample-plan, keeping its sample identity.")
     r.add_argument("--limit", type=int, default=None, help="maximum number of questions")
     r.add_argument("--all", action="store_true", help="run all selected questions")
     r.add_argument("--task-type", default=None, help="filter: short_answer, multiple_choice, math, code_generation")
@@ -544,8 +619,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--db", type=Path, help="SQLite index (default for the project archive: tests/_db/benchmark_results.db).")
     r.add_argument("--defer-index", action="store_true", help=argparse.SUPPRESS)
     r.add_argument("--batch-plan-member", action="store_true", help=argparse.SUPPRESS)
+    r.add_argument("--std-rag-empty-documents", action="store_true", help=argparse.SUPPRESS)
+    r.add_argument("--sensitivity-registration", type=Path, help=argparse.SUPPRESS)
     r.add_argument("--run-id", default=None)
-    r.add_argument("--methods", default="auto", help="Comma-separated methods; search_o1_raw opts into the refiner ablation.")
+    r.add_argument("--methods", default="auto", help="Comma-separated methods. Auto includes the raw refiner ablation when retrieval is available.")
+    r.add_argument("--pair-with", type=Path, help="Pair one raw run with this saved successful Search-o1 run directory and verify identical initial prompts.")
     r.add_argument("--ablation-replay-from", metavar="METHOD_DIR",
                    help="Strictly replay the ordered search evidence from a Search-o1 method directory.")
     r.add_argument("--paper-defaults", action="store_true",
@@ -618,9 +696,15 @@ def build_parser() -> argparse.ArgumentParser:
     pr.set_defaults(func=probe)
     from .batch import add_parser as add_batch_parser
     from .database import add_parser as add_database_parser
+    from .run_index import add_parser as add_archive_parsers
+    from .archive_migration import add_parser as add_migration_parser
+    from .std_rag_sensitivity import add_parser as add_sensitivity_parser
     add_evaluation_parser(sub)
     add_batch_parser(sub)
     add_database_parser(sub)
+    add_archive_parsers(sub)
+    add_migration_parser(sub)
+    add_sensitivity_parser(sub)
 
     st = sub.add_parser("selftest", help="Run the offline unittest suite.")
     st.set_defaults(func=selftest)

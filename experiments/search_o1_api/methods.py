@@ -11,7 +11,7 @@ from typing import Any
 
 from .ablation import control_settings, evidence_step, question_identity, raw_query_markdown
 from .client import ModelClient, usage_numbers
-from .config import RunConfig
+from .config import EMPTY_DOCUMENTS_CONDITION, RunConfig
 from .data import BenchmarkQuestion, Document, slugify
 from .markdown import (
     direct_markdown,
@@ -32,12 +32,12 @@ from .prompting import (
     extract_answer,
     extract_final_information,
     parse_search_request,
-    parse_tool_request,
+    prepare_agentic_tool_request,
     score_answer,
     search_result_block,
     truncate_prev_reasoning,
 )
-from .records import CallRecorder, RunPaths, append_jsonl, sha256_text, write_json, write_text
+from .records import CallRecorder, RunPaths, append_jsonl, sha256_text, utc_now, write_json, write_text
 from .retrieval import (
     RetrievalBackend,
     format_documents_for_rag,
@@ -151,6 +151,7 @@ def _call(
             stop=stop,
             error=str(exc),
             error_type=type(exc).__name__,
+            transport=getattr(exc, "search_o1_transport", None) or getattr(client, "last_transport_diagnostics", None),
         )
         raise
     if not generation.usage:
@@ -364,7 +365,8 @@ def run_std_rag(
     recorder: CallRecorder,
 ) -> MethodResult:
     method = "std_rag"
-    if retriever is None:
+    empty_documents = cfg.public_dict().get("sensitivity_condition") == EMPTY_DOCUMENTS_CONDITION
+    if retriever is None and not empty_documents:
         return _not_applicable(q, paths, method)
     started = time.monotonic()
     tracker = TokenTracker(cfg)
@@ -380,7 +382,12 @@ def run_std_rag(
     query = q.question
     if cfg.paper_defaults and cfg.retrieval_backend == "web" and q.dataset == "livecodebench":
         query = query[:500]
-    if cfg.retrieval_backend == "pool" or (not cfg.dry_run and client is not None):
+    if empty_documents:
+        retrieval_status = "omitted_sensitivity"
+        append_jsonl(method_dir / "retrieval_calls.jsonl", {
+            "at": utc_now(), "operation": "sensitivity_condition", "status": "applied",
+            "condition": EMPTY_DOCUMENTS_CONDITION, "search_performed": False, "document_count": 0})
+    elif cfg.retrieval_backend == "pool" or (not cfg.dry_run and client is not None):
         try:
             docs = retriever.search(query, cfg.top_k_docs)
             recall = _recall(cfg, q, docs)
@@ -392,7 +399,8 @@ def run_std_rag(
     write_text(
         retrieval_path,
         retrieval_markdown(
-            q, query=query, docs=docs, recall=recall,
+            q, query="Search omitted for the registered empty-document condition." if empty_documents else query,
+            docs=docs, recall=recall,
             backend=cfg.retrieval_backend, status=retrieval_status, error=retrieval_error,
         ),
     )
@@ -403,7 +411,7 @@ def run_std_rag(
             "dataset": q.dataset,
             "split": q.split,
             "qid": q.qid,
-            "query": query,
+            "query": None if empty_documents else query,
             "backend": cfg.retrieval_backend,
             "status": retrieval_status,
             "error": retrieval_error,
@@ -411,6 +419,8 @@ def run_std_rag(
             "recall": recall,
             "documents": [d.to_prompt_dict() for d in docs],
             "scores": [d.score for d in docs],
+            **({"condition": EMPTY_DOCUMENTS_CONDITION, "search_performed": False,
+                "document_source": "explicit_empty_list"} if empty_documents else {}),
         },
     )
     files += [retrieval_path, retrieval_json]
@@ -488,6 +498,7 @@ def run_search_o1(
     recorder: CallRecorder,
     *,
     use_refiner: bool = True,
+    paired_user: str | None = None,
 ) -> MethodResult:
     """Shared controller; the ablation changes only the evidence injection path."""
     method = "search_o1" if use_refiner else "search_o1_raw"
@@ -500,7 +511,7 @@ def run_search_o1(
     _prepare_retrieval_log(method_dir, cfg)
     files: list[Path] = []
 
-    user = builder.search_o1_user(
+    user = paired_user if paired_user is not None else builder.search_o1_user(
         q, cfg.max_search_limit, local_pool=cfg.retrieval_backend == "pool"
     )
     initial_prompt = builder.render_user(user)
@@ -792,10 +803,11 @@ def run_search_o1(
 def run_search_o1_raw(
     client: ModelClient | None, builder: PromptBuilder, cfg: RunConfig,
     q: BenchmarkQuestion, retriever: RetrievalBackend | None,
-    paths: RunPaths, recorder: CallRecorder,
+    paths: RunPaths, recorder: CallRecorder, *, paired_user: str | None = None,
 ) -> MethodResult:
     """Search-o1 ablation: inject retrieved documents without Reason-in-Documents."""
-    return run_search_o1(client, builder, cfg, q, retriever, paths, recorder, use_refiner=False)
+    return run_search_o1(client, builder, cfg, q, retriever, paths, recorder,
+                         use_refiner=False, paired_user=paired_user)
 
 
 def run_agentic_rag(
@@ -831,6 +843,7 @@ def run_agentic_rag(
     last_append = ""
     last_main_output = ""
     search_count = fetch_count = event_count = 0
+    last_main_is_final = False
     executed_queries: set[str] = set()
     fetched_urls: set[str] = set()
     status = "dry_run"
@@ -861,13 +874,7 @@ def run_agentic_rag(
                     qid=q.qid, method=method, recorder=recorder, tracker=tracker,
                 )
                 raw = generation.text
-                text = raw
-                request = parse_tool_request(text)
-                notes = []
-                if request is not None and not request.complete and generation.finish_reason == "stop":
-                    text += END_SEARCH_QUERY if request.tool == "search" else END_URL
-                    notes.append("Controller restored the API-stripped tool stop marker.")
-                    request = parse_tool_request(text)
+                text, request, notes, protocol_error = prepare_agentic_tool_request(raw, generation.finish_reason)
                 turns.append({
                     "turn": turn_no, "input_delta": last_append,
                     "raw_output": raw, "output": text,
@@ -877,6 +884,7 @@ def run_agentic_rag(
                 })
                 accumulated += text
                 last_main_output = text
+                last_main_is_final = request is None
                 if request is None:
                     status = "length" if generation.finish_reason == "length" else "finished"
                     break
@@ -887,6 +895,14 @@ def run_agentic_rag(
                     "tool": request.tool, "request": request.content,
                     "complete": request.complete, "status": "ok", "injected": "",
                 }
+                if protocol_error:
+                    event["status"] = "malformed_request"
+                    last_append = f"\n{BEGIN_SEARCH_RESULT}\n{protocol_error}\n{END_SEARCH_RESULT}\n"
+                    event["injected"] = last_append
+                    record_event(event)
+                    accumulated += last_append
+                    turns[-1]["injected"] = last_append
+                    continue
                 if generation.finish_reason == "length" or not request.complete:
                     status = "length" if generation.finish_reason == "length" else "incomplete_tool_request"
                     event["status"] = "not_executed_" + status
@@ -975,7 +991,7 @@ def run_agentic_rag(
             status = "error"
             error = traceback.format_exc()
 
-    answer = extract_answer(last_main_output, q.task_type, q.choices)
+    answer = extract_answer(last_main_output, q.task_type, q.choices) if last_main_is_final else ""
     if status == "finished" and not answer:
         status = _status_for_answer(q, answer)
     score = _score(q, answer) if status not in {"dry_run", "error"} else {"evaluated": False}
